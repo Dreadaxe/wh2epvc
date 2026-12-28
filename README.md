@@ -35,3 +35,9 @@ Les 22 suppléments d’équipement viennent du calculateur WFB2 et s’ajoutent
 | Humain | 5 | 5 |
 | Elfe | 8 | 8 |
 | Ogre | 18,5 | 37 |
+
+## WFB3 · Comparison / Comparaison
+
+[Points for Creatures, WFB3 via RulesPal](https://www.rulespal.com/warhammer-fantasy-battle-third-edition/rulebook) provides 83 numeric benchmarks. Demonic Servant is omitted because its value is unclear. Compare unequipped costs only. The reference selector never loads a stat line. Human, Elf and Ogre load Zhu profiles and select the corresponding benchmark. Custom uses a human base plus weighted differences, multiplied by a fixed factor (default ×1). Settings last until reload.
+
+Le tableau reprend 83 valeurs numériques de la transcription du livre de règles. La valeur du Demonic Servant est illisible. La sélection change uniquement le coût de référence. Les boutons de profil chargent les caractéristiques de Zhu et sélectionnent le repère WFB3 correspondant. La ligne personnalisée utilise une base humaine et des écarts pondérés, puis un multiplicateur fixe (×1 par défaut). Le rechargement réinitialise ces réglages.
