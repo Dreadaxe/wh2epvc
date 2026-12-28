@@ -36,8 +36,18 @@ Les 22 suppléments d’équipement viennent du calculateur WFB2 et s’ajoutent
 | Elfe | 8 | 8 |
 | Ogre | 18,5 | 37 |
 
-## Benchmark
+## Benchmark · v0.4
 
-Expand a creature for its stats and selected V3 rules. V2 uses [Ravening Hordes](https://www.scribd.com/document/862548473/1987-Ravening-Hordes) list entries and V3 uses [Points for Creatures](https://www.rulespal.com/warhammer-fantasy-battle-third-edition/rulebook). The Goblin and Zombie fractions need scan verification. V2 formula and Zhu are calculations on the same input. The gap cannot be attributed to rules alone. A star marks a personal rule saved in this browser. Comparing your own stats is temporary.
+[Open Benchmark](https://dreadaxe.github.io/wh2epvc/#benchmark) · [Oldhammer Rules Index](https://oldhammer-wfb.lovable.app/) · [Source data](https://github.com/Dreadaxe/oldhammer-rules-data)
 
-Déplie une entrée pour voir son profil et les règles V3 disponibles. Les colonnes V2 et V3 reprennent les tarifs de listes et du livre de règles respectivement. Les fractions des gobelins et zombies restent à vérifier. Les deux formules utilisent le même profil. Les écarts ne chiffrent pas à eux seuls les règles spéciales. Les règles personnelles restent dans le navigateur. Les profils de comparaison saisis sont temporaires.
+V2 prices come from [Ravening Hordes](https://www.scribd.com/document/862548473/1987-Ravening-Hordes). Check the Goblin and Zombie fractions against a scan. V3 has separate columns for Points for Creatures and individual bestiary entries. Amber highlights discrepancies. For example, the Ogre costs 40 in the table and 38 in the bestiary. Zhu gives 38 on the V3 profile (Ld 7) and 37 on the original Zhu preset (Ld 5).
+
+The gap is the bestiary price minus Zhu on the displayed profile, without equipment or upgrades. It does not isolate a rule’s cost. The tool leaves ambiguous inputs unpriced. Expand a row to see source pages, English Special Rules, variable profiles and any additional notes. ★ notes stay in local browser storage. Personal comparison stats reset on reload.
+
+On HTTPS, the calculator checks seven public Markdown files at startup. An incomplete update or network failure leaves the bundled snapshot in place. Local HTML uses the snapshot. Rules text © Games Workshop. Non-commercial use only.
+
+### Comparaison V3
+
+Les deux colonnes V3 distinguent le tableau des coûts et la fiche du bestiaire. Les divergences apparaissent en orange. L’écart correspond au tarif du bestiaire moins le coût Zhu du profil affiché. Il ne chiffre pas à lui seul les règles spéciales. Les profils variables restent sans estimation automatique.
+
+Déplie une ligne puis survole ou touche le bouton du texte anglais pour lire les règles. Les références renvoient à la transcription. Les règles personnelles ★ restent dans le navigateur et les profils de comparaison saisis sont temporaires. En ligne, les données sont vérifiées au chargement. Hors connexion, la version embarquée reste utilisable. Les fractions des gobelins et des zombies en V2 restent à vérifier.
