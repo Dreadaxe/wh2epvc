@@ -33,6 +33,17 @@ footer{margin-top:24px;font-size:14px}a{color:#783426}
 @media(max-width:600px){#items{display:block}select{width:100%}body{padding:14px 3%}}
 #language{float:right;width:auto;font-size:14px;padding:5px}
 h1{clear:both}
+
+#panel{background:#fffcf3;padding:14px 18px;margin:12px 0}
+#panel h2{margin-top:0}
+#panel p{font-size:14px;margin:8px 0}
+#tuning{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:7px;text-align:center}
+#tuning input{font-size:16px}
+#comparison{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #ded5c0;padding:7px 3px}
+th:first-child{text-align:left}
+#reference{margin:4px 0}
+@media(max-width:480px){#panel{padding:10px}#comparison{font-size:14px}}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
@@ -44,6 +55,23 @@ h1{clear:both}
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
 <section id="stats" aria-label="Characteristics and point adjustments"></section>
 <div class="result" aria-live="polite"><div><div id="formula"></div><div id="compare"></div></div><strong id="total"></strong></div>
+<section id="panel">
+<h2 data-fr="Comparaison des profils sans équipement">Unequipped profile comparison</h2>
+<label><span data-fr="Référence WFB3">WFB3 reference</span> <select id="reference"></select></label>
+<p data-fr="La référence donne un coût de comparaison. Elle ne modifie pas les caractéristiques saisies. Les noms sont ceux de la VO.">The reference provides a benchmark and leaves your stats unchanged. Names follow the English rulebook.</p>
+<table id="comparison"><thead><tr><th data-fr="Méthode">Method</th><th>Points</th><th data-fr="Écart WFB3">vs WFB3</th></tr></thead>
+<tbody>
+<tr><th>WFB3</th><td id="official"></td><td>—</td></tr>
+<tr><th>WFB2</th><td id="classicPts"></td><td id="classicDiff"></td></tr>
+<tr><th>Zhu</th><td id="zhuPts"></td><td id="zhuDiff"></td></tr>
+<tr><th data-fr="Personnalisé">Custom</th><td id="customPts"></td><td id="customDiff"></td></tr>
+</tbody></table>
+<p><a href="https://www.rulespal.com/warhammer-fantasy-battle-third-edition/rulebook">WFB3 · Points for Creatures</a> · <span data-fr="Coût minimal si plusieurs variantes existent. Écart = estimation − référence.">Lowest cost where variants exist. Difference = estimate − reference.</span></p>
+<details><summary data-fr="Réglages personnalisés">Custom settings</summary>
+<p data-fr="Modifie la base humaine, les coûts par point et le multiplicateur fixe. Le facteur fixe remplace celui de Zhu.">Adjust the human base, cost per stat point and fixed multiplier. The fixed multiplier replaces Zhu’s factor.</p>
+<div id="tuning"></div>
+<button id="resetTune" data-fr="Rétablir les coefficients">Reset coefficients</button>
+</details></section>
 <details><summary data-fr="Détail du calcul">How points are calculated</summary>
 <p data-fr="Les écarts sous les cases s’ajoutent aux 5 points de l’humain. Chaque point de CC vaut 0,5 point, de F ou E 1 point, de PV ou A 4 points. Les autres valent 0,25 point.">Start with 5 points for a human and add the adjustments below the stats. Each point of WS is worth 0.5 points, S and T are worth 1 each, and W and A are worth 4 each. All other stats are worth 0.25 per point.</p>
 <p data-fr="Facteur d’Ugezod de Zhu retenu pour les fractions entre les seuils entiers : ×1 jusqu’à 10 inclus, ×1,5 au-delà de 10 et jusqu’à 15 inclus, puis le coût brut divisé par 10 et arrondi au supérieur. Le produit reste exact.">For fractional values we apply Zhu’s Ugezod Factor as follows. Up to 10 points, use ×1. Above 10 and up to 15, use ×1.5. Above 15, divide the raw cost by 10 and round the factor up. Keep the exact product.</p>
@@ -144,6 +172,127 @@ function calculate(raw,zhu){
  const product=raw*factor;
  return {factor,points:!zhu && raw>10?Math.ceil(product):product};
 }
+const references={
+ "Beastman": 10,
+ "Giant": 250,
+ "Centaur": 30,
+ "Minotaur": 40,
+ "Coatl": 35,
+ "Ogre": 40,
+ "Dwarf": 8,
+ "Treeman": 280,
+ "Norse Dwarf": 8,
+ "Troglodyte": 36,
+ "Chaos Dwarf": 8,
+ "Troll": 65,
+ "Elf/Dark Elf": 8,
+ "Fimir-Fimm": 32,
+ "Fimir-Shearl": 8,
+ "Gnome": 5,
+ "Goblin": 2.5,
+ "Halfling": 3.5,
+ "Half-orc": 5,
+ "Hobgoblin": 5,
+ "Human": 5,
+ "Were": 15,
+ "Chaos Thug": 6,
+ "Chaos Marauder": 35,
+ "Chaos Warrior": 70,
+ "Lizardman": 20,
+ "Orc": 5.5,
+ "Pygmy": 3,
+ "Skaven": 4.5,
+ "Slann": 7,
+ "Slann Slave": 4,
+ "Snotling (base)": 25,
+ "Zoat": 50,
+ "Carrion": 45,
+ "Ghost": 50,
+ "Ghoul": 8,
+ "Spectre": 200,
+ "Liche": 90,
+ "Wight": 100,
+ "Mummy": 80,
+ "Wraith": 150,
+ "Skeleton": 10,
+ "Undead Hero": 30,
+ "Undead Horseman": 20,
+ "Vampire": 330,
+ "Zombie": 4,
+ "Bear": 20,
+ "Chaos Hound": 23,
+ "Boar": 6,
+ "Chaos Steed": 32,
+ "Cold One": 22,
+ "Chimera": 250,
+ "Cold One Warhound": 8,
+ "Cockatrice": 150,
+ "Dire Wolf": 70,
+ "Gorgon": 110,
+ "Dragon": 250,
+ "Griffon": 200,
+ "Eagle": 75,
+ "Harpy": 15,
+ "Giant Bat": 2,
+ "Hippogriff": 200,
+ "Giant Frog": 7,
+ "Hydra": 200,
+ "Giant Leech": 6,
+ "Jabberwock": 200,
+ "Giant Rat": 2,
+ "Manticore": 200,
+ "Giant Snail": 7,
+ "Wyvern": 180,
+ "Giant Spider": 45,
+ "Giant Wolf": 8,
+ "Hobhound": 10,
+ "Demonic Familiar": 35,
+ "Horse": 3,
+ "Mammoth": 300,
+ "Greater Demon": 750,
+ "Swarm": 250,
+ "Lesser Demon": 35,
+ "Warhorse": 6,
+ "Warhound": 3,
+ "Warboar": 16,
+ "Elemental": 1000
+};
+const reference=byId('reference');
+for(const name of Object.keys(references).sort()){
+ const option=document.createElement('option');
+ option.value=name;
+ translate.push(()=>option.textContent=name+' · '+fmt(references[name])+' pts');
+ reference.append(option);
+}
+const defaults=[5,...weights,1];
+const knobs=[['Base','Base'],...stats,['×','×']].map(([en,fr],i)=>{
+ const label=document.createElement('label');
+ label.innerHTML='<span></span><input type="number" step="any" min="0" required>';
+ translate.push(()=>label.querySelector('span').textContent=tr(en,fr));
+ const input=label.querySelector('input');
+ input.value=defaults[i];
+ byId('tuning').append(label);
+ return input;
+});
+byId('resetTune').onclick=()=>{
+ knobs.forEach((input,i)=>input.value=defaults[i]);
+ refresh();
+};
+function comparison(raw){
+ const benchmark=references[reference.value];
+ byId('official').textContent=fmt(benchmark);
+ const params=knobs.map(input=>input.valueAsNumber);
+ const custom=knobs.every(input=>input.validity.valid)
+  ?fields.reduce((sum,input,i)=>sum+(input.valueAsNumber-profiles[0][i])*params[i+1],params[0])*params[13]
+  :NaN;
+ const estimates={classic:calculate(raw,false).points,zhu:calculate(raw,true).points,custom};
+ for(const [key,value] of Object.entries(estimates)){
+  const valid=Number.isFinite(raw)&&Number.isFinite(value);
+  const delta=Number((value-benchmark).toFixed(6));
+  byId(key+'Pts').textContent=valid?fmt(value):'—';
+  byId(key+'Diff').textContent=valid?(delta>0?'+':'')+fmt(delta):'—';
+ }
+}
 function refresh(){
  const cost=[...document.querySelectorAll('#items :checked')].reduce((sum,item)=>sum+Number(item.value),0);
  byId('extra').textContent=fmt(cost)+' pts';
@@ -152,7 +301,9 @@ function refresh(){
   input.nextElementSibling.textContent=input.validity.valid?(delta>0?'+':'')+fmt(delta):'—';
   return sum+delta;
  },5);
- if(fields.some(input=>!input.validity.valid)){
+ const invalid=fields.some(input=>!input.validity.valid);
+ comparison(invalid?NaN:raw);
+ if(invalid){
   byId('formula').textContent=tr('Enter twelve whole numbers of zero or more.','Saisis douze valeurs entières positives ou nulles.');
   byId('total').textContent=byId('compare').textContent='';
   return;
@@ -168,6 +319,7 @@ function clearGear(){
  refresh();
 }
 function preset(index){
+ reference.value=['Human','Elf/Dark Elf','Ogre'][index];
  fields.forEach((field,i)=>field.value=profiles[index][i]);
  clearGear();
 }
