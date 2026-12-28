@@ -1,224 +1,235 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Warhammer Fantasy Battles Point Value Calculator</title>
-</head>
-<body>
-<h1>Warhammer Fantasy Battles (2nd Edition) Point Value Calculator</h1>
-
-<!-- Input fields for all characteristics -->
-<div class="calculator">
-    <label for="move">Move (M): </label>
-    <input type="number" id="move-value" value="4" min="0" onchange="calculateModifiedPointValue()">
-</div>
-
-<!-- Repeat the above structure for the remaining characteristics -->
-<div class="calculator">
-    <label for="weapon_skill">Weapon Skill (Ws): </label>
-    <input type="number" id="ws-value" value="3" min="1" max="10" onchange="calculateModifiedPointValue()">
-</div>
-
-<div class="calculator">
-    <label for="bow_skill">Bow Skill (Bs): </label>
-    <input type="number" id="bs-value" value="3" min="1" max="10" onchange="calculateModifiedPointValue()">
-</div>
-
-<div class="calculator">
-    <label for="strength">Strength (S): </label>
-    <input type="number" id="strength-value" value="3" min="1" max="10" onchange="calculateModifiedPointValue()">
-</div>
-
-<div class="calculator">
-    <label for="toughness">Toughness (T): </label>
-    <input type="number" id="toughness-value" value="3" min="1" max="10" onchange="calculateModifiedPointValue()">
-</div>
-
-<div class="calculator">
-    <label for="wounds">Wounds (W): </label>
-    <input type="number" id="wounds-value" value="1" min="0" onchange="calculateModifiedPointValue()">
-</div>
-
-<div class="calculator">
-    <label for="initiative">Initiative (I): </label>
-    <input type="number" id="initiative-value" value="3" min="1" max="10" onchange="calculateModifiedPointValue()">
-</div>
-
-<div class="calculator">
-    <label for="attack">Attack (A): </label>
-    <input type="number" id="attack-value" value="1" min="0" onchange="calculateModifiedPointValue()">
-</div>
-
-<div class="calculator">
-    <label for="leadership">Leadership (Ld): </label>
-    <input type="number" id="leadership-value" value="7" min="1" max="10" onchange="calculateModifiedPointValue()">
-</div>
-
-<div class="calculator">
-    <label for="intelligence">Intelligence (Int): </label>
-    <input type="number" id="intelligence-value" value="7" min="1" max="10" onchange="calculateModifiedPointValue()">
-</div>
-
-<div class="calculator">
-    <label for="cool">Cool (Cl): </label>
-    <input type="number" id="cool-value" value="7" min="1" max="10" onchange="calculateModifiedPointValue()">
-</div>
-
-<div class="calculator">
-    <label for="willpower">Willpower (Wp): </label>
-    <input type="number" id="willpower-value" value="7" min="1" max="10" onchange="calculateModifiedPointValue()">
-</div>
-
-<!-- Display the modified point value -->
-<h2>Modified Point Value (PV): <span id="modified-point-value">5.00</span></h2>
-
-<!-- List of items with checkboxes -->
-<h3>Items</h3>
-
-<h4>Weapons, melee</h4>
-<!-- Weapons, Melee -->
-<div class="item">
-    <input type="checkbox" id="sword-mace" value="0.5" onchange="calculateModifiedPointValue()"> <label for="sword-mace">Sword, mace, or other additional hand weapon (+0.5)</label>
-</div>
-<div class="item">
-    <input type="checkbox" id="spear-lance" value="0.5" onchange="calculateModifiedPointValue()"> <label for="spear-lance">Spear or lance (+0.5)</label>
-</div>
-<div class="item">
-    <input type="checkbox" id="pike-two-handed" value="1" onchange="calculateModifiedPointValue()"> <label for="pike-two-handed">Pike or two-handed cutting or crushing weapon (+1)</label>
-</div>
-<div class="item">
-	<input type="checkbox" id="net" value="1" onchange="calculateModifiedPointValue()"> <label for="net">Net (+1)</label
-</div>
-<div>
-	<input type="checkbox" id="ball-and-chain" value="5" onchange="calculateModifiedPointValue()"> <label for="ball-and-chain">Ball and chain (+5)</label>
-</div class="item">
-<!-- Add checkboxes for other items (Weapons, Missile, Armour, Other, Mounts) -->
-
-<!-- Weapons, missile -->
-<h4>Weapons, missile</h4>
-<div class="item">
-	<input type="checkbox" id="short-bow" value="0.5" onchange="calculateModifiedPointValue()"> <label for="short-bow">Short bow (+0.5)</label>
-</div>
-<div class="item">
-	<input type="checkbox" id="normal-bow" value="1" onchange="calculateModifiedPointValue()"> <label for="normal-bow">Normal bow (+1)</label>
-</div>
-<div class="item">
-	<input type="checkbox" id="long-bow" value="1.5" onchange="calculateModifiedPointValue()"> <label for="long-bow">Long bow (+1.5)</label>
-</div>
-<div class="item">
-	<input type="checkbox" id="elf-bow" value="2.5" onchange="calculateModifiedPointValue()"> <label for="elf-bow">Elf bow (+2.5)</label>
-</div>
-<div class="item">
-	<input type="checkbox" id="crossbow" value="2" onchange="calculateModifiedPointValue()"> <label for="crossbow">Crossbow (+2)</label>
-</div>
-<div class="item">
-	<input type="checkbox" id="repeating-crossbow" value="2" onchange="calculateModifiedPointValue()"> <label for="repeating-crossbow">Repeating crossbow (+2)</label>
-</div>
-<div class="item">
-	<input type="checkbox" id="blow-pipe" value="0.5" onchange="calculateModifiedPointValue()"> <label for="blow-pipe">Blow pipe (+0.5)</label>
-</div>
-<div class="item">
-	<input type="checkbox" id="sling" value="0.5" onchange="calculateModifiedPointValue()"> <label for="sling">Sling (+0.5)</label>
-</div>
-<div class="item">
-	<input type="checkbox" id="throwing-weapons" value="0.5" onchange="calculateModifiedPointValue()"> <label for="throwing-weapons">Throwing weapons, javelins, knives, axes, spears, or darts (+0.5)</label>
-</div>
-
-<!-- Armour -->
-<h4>Armour</h4>
-<div class="item">
-	<input type="checkbox" id="shield" value="0.5" onchange="calculateModifiedPointValue()"> <label for="shield">Shield (+0.5)</label>
-<div>
-<div class="item">
-	<input type="checkbox" id="chainmail-or-breastplate" value="1" onchange="calculateModifiedPointValue()"> <label for="chainmail-or-breastplate">Chainmail armour/metal breastplate (+1)</label>
-<div>
-<div class="item">
-	<input type="checkbox" id="full-plate" value="1.5" onchange="calculateModifiedPointValue()"> <label for="full-plate">Full plate armour (+1.5)</label>
-<div>
-<div class="item">
-	<input type="checkbox" id="barding" value="1" onchange="calculateModifiedPointValue()"> <label for="barding">Barding / armour for any riding animal (+1)</label>
-<div>
-
-<!-- Other -->
-<h4>Other</h4>
-<div class="item">
-	<input type="checkbox" id="poison-weapon" value="2" onchange="calculateModifiedPointValue()"> <label for="poison-weapon">Extra for poison weapon (+2)</label>
-</div>
-
-<!-- Mounts -->
-<h4>Mounts</h4>
-<div class="item">
-	<input type="checkbox" id="horse-basic" value="6" onchange="calculateModifiedPointValue()"> <label for="horse-basic">Horse, basic (+6)</label>
-</div>
-<div class="item">
-	<input type="checkbox" id="horse-champion" value="11" onchange="calculateModifiedPointValue()"> <label for="horse-champion">Horse, for champion/minor hero (+11)</label>
-</div>
-<div class="item">
-	<input type="checkbox" id="horse-character" value="21" onchange="calculateModifiedPointValue()"> <label for="horse-character">Horse, for other character (+21)</label>
-</div>
-
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oldhammer · Calculateur de points</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f5efdf;color:#252b29;margin:0 auto;padding:24px 4%;max-width:1060px;font:16px/1.5 system-ui}
+header{border-top:5px solid #883728;padding-top:14px}
+small,summary{font-weight:bold;color:#883728;letter-spacing:.07em}
+h1,h2,strong{font-family:Georgia,serif;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,5vw,52px);margin:6px 0 20px}
+nav,.result{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,button,input[type=number]{background:#fffcf3;color:inherit;border:1px solid #b9af96;border-radius:4px;padding:8px;font:inherit;max-width:100%}
+button,select,summary,input[type=checkbox]{cursor:pointer}
+button:hover{background:#ebe1c9}
+select{margin-right:auto;font-weight:bold}
+#stats{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:20px 0}
+#stats label{text-align:center;font-weight:bold}
+input[type=number]{display:block;width:100%;padding:8px 0;text-align:center;font-size:19px;margin:4px 0}
+input:invalid{outline:2px solid #912820}
+em{display:block;color:#714133;font:14px system-ui}
+.result{background:#193c37;color:#fff9e6;justify-content:space-between;padding:18px 22px;border-bottom:4px solid #b38a47}
+strong{font-size:36px;color:#ffe1a3}
+details{border-bottom:1px solid #b9af96;padding:14px 0}
+#items{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+h2{font-size:21px;margin:16px 0 6px}
+#items label{display:flex;gap:8px;padding:5px 0;align-items:center;border-bottom:1px dotted #cdc1a6}
+b{margin-left:auto}
+input[type=checkbox]{width:18px;height:18px;accent-color:#193c37}
+footer{margin-top:24px;font-size:14px}a{color:#783426}
+@media(max-width:850px){#stats{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:600px){#items{display:block}select{width:100%}body{padding:14px 3%}}
+</style>
+<header><small>OLDHAMMER / WFB 2</small><h1>Calculateur de points</h1></header>
+<nav><select id="mode" aria-label="Système de calcul"><option value="zhu">Zhu · Universal Points System</option><option value="classic">WFB2 · Calculateur d’origine</option></select>
+<button>Humain</button><button>Elfe</button><button>Ogre</button></nav>
+<section id="stats" aria-label="Caractéristiques et écarts en points"></section>
+<div class="result" aria-live="polite"><div><div id="formula"></div><div id="compare"></div></div><strong id="total"></strong></div>
+<details><summary>Détail du calcul</summary>
+<p>Les écarts sous les cases s’ajoutent aux 5 points de l’humain. Chaque point de CC vaut 0,5 point, de F ou E 1 point, de PV ou A 4 points. Les autres valent 0,25 point.</p>
+<p>Facteur d’Ugezod de Zhu retenu pour les fractions entre les seuils entiers : ×1 jusqu’à 10 inclus, ×1,5 au-delà de 10 et jusqu’à 15 inclus, puis le coût brut divisé par 10 et arrondi au supérieur. Le produit reste exact.</p>
+<p>Le mode d’origine conserve les tranches entières du programme, les intervalles sans multiplicateur et l’arrondi supérieur au-dessus de 10. Les deux modes acceptent zéro. Les boutons de profil retirent l’équipement.</p></details>
+<details open><summary>Équipement WFB2 · <span id="extra"></span></summary>
+<p>Une arme de base est comprise. Ces suppléments du calculateur WFB2 sont ajoutés après multiplication dans les deux modes.</p>
+<button id="clear">Retirer l’équipement</button><div id="items"></div></details>
+<footer>Adapté de <a href="https://github.com/primarchofistanbul/wh2epvc">wh2epvc de primarchofistanbul</a> · <a href="https://realmofzhu.blogspot.com/2011/11/oldhammer-universal-points-system.html">Oldhammer: Universal Points System, The Realm of Zhu</a></footer>
 <script>
-function calculateModifiedPointValue() {
-    // Characteristic values
-    const move = parseFloat(document.getElementById('move-value').value) || 4;
-    const ws = parseFloat(document.getElementById('ws-value').value) || 3;
-    const bs = parseFloat(document.getElementById('bs-value').value) || 3;
-    const strength = parseFloat(document.getElementById('strength-value').value) || 3;
-    const toughness = parseFloat(document.getElementById('toughness-value').value) || 3;
-    const wounds = parseFloat(document.getElementById('wounds-value').value) || 1;
-    const initiative = parseFloat(document.getElementById('initiative-value').value) || 3;
-    const attack = parseFloat(document.getElementById('attack-value').value) || 1;
-    const leadership = parseFloat(document.getElementById('leadership-value').value) || 7;
-    const intelligence = parseFloat(document.getElementById('intelligence-value').value) || 7;
-    const cool = parseFloat(document.getElementById('cool-value').value) || 7;
-    const willpower = parseFloat(document.getElementById('willpower-value').value) || 7;
-
-    // Calculate modified point value based on characteristics
-    let modifiedPointValue = 5;
-
-    modifiedPointValue += (move - 4) * 0.25;
-    modifiedPointValue += (ws - 3) * 0.5;
-    modifiedPointValue += (bs - 3) * 0.25;
-    modifiedPointValue += (strength - 3) * 1;
-    modifiedPointValue += (toughness - 3) * 1;
-    modifiedPointValue += (wounds - 1) * 4;
-    modifiedPointValue += (initiative - 3) * 0.25;
-    modifiedPointValue += (attack - 1) * 4;
-    modifiedPointValue += (leadership - 7) * 0.25;
-    modifiedPointValue += (intelligence - 7) * 0.25;
-    modifiedPointValue += (cool - 7) * 0.25;
-    modifiedPointValue += (willpower - 7) * 0.25;
-
-    // Apply modifier based on modified point value range
-    if (modifiedPointValue > 10) {
-        if (modifiedPointValue >= 11 && modifiedPointValue <= 15) {
-            modifiedPointValue *= 1.5;
-        } else if (modifiedPointValue >= 16 && modifiedPointValue <= 20) {
-            modifiedPointValue *= 2;
-        } else if (modifiedPointValue >= 21 && modifiedPointValue <= 30) {
-            modifiedPointValue *= 3;
-        } else if (modifiedPointValue >= 31 && modifiedPointValue <= 40) {
-            modifiedPointValue *= 4;
-        } else if (modifiedPointValue >= 41 && modifiedPointValue <= 50) {
-            modifiedPointValue *= 5;
-        }
-        // Round up the modified point value to the nearest integer
-        modifiedPointValue = Math.ceil(modifiedPointValue);
-    }
-
-    // Add point values based on checked items
-    const items = document.querySelectorAll('.item input[type="checkbox"]:checked');
-    items.forEach(item => {
-        modifiedPointValue += parseFloat(item.value);
-    });
-
-    // Update the display with the modified point value
-    document.getElementById('modified-point-value').textContent = modifiedPointValue;
+const byId=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:6});
+const profiles=[[4,3,3,3,3,1,3,1,7,7,7,7],[4,4,4,3,3,1,6,1,8,9,9,8],[6,3,2,4,5,3,3,2,5,4,5,7]];
+const weights=[.25,.5,.25,1,1,4,.25,4,.25,.25,.25,.25];
+const names=['Mouvement','Capacité de combat','Capacité de tir','Force','Endurance','Points de vie','Initiative','Attaques','Commandement','Intelligence','Sang-froid','Volonté'];
+const fields='M CC CT F E PV I A Cd Int Cl FM'.split(' ').map((name,i)=>{
+ const label=document.createElement('label');
+ label.title=names[i];
+ label.innerHTML=name+'<input aria-label="'+names[i]+'" type="number" min="0" step="1" required><em></em>';
+ byId('stats').append(label);
+ return label.querySelector('input');
+});
+const gear={
+  "Corps à corps": [
+    [
+      "sword-mace",
+      "Arme de base supplémentaire",
+      0.5
+    ],
+    [
+      "spear-lance",
+      "Lance ou lance de cavalerie",
+      0.5
+    ],
+    [
+      "pike-two-handed",
+      "Pique ou arme à deux mains",
+      1.0
+    ],
+    [
+      "net",
+      "Filet",
+      1.0
+    ],
+    [
+      "ball-and-chain",
+      "Boulet et chaîne",
+      5.0
+    ]
+  ],
+  "Tir": [
+    [
+      "short-bow",
+      "Arc court",
+      0.5
+    ],
+    [
+      "normal-bow",
+      "Arc",
+      1.0
+    ],
+    [
+      "long-bow",
+      "Arc long",
+      1.5
+    ],
+    [
+      "elf-bow",
+      "Arc elfique",
+      2.5
+    ],
+    [
+      "crossbow",
+      "Arbalète",
+      2.0
+    ],
+    [
+      "repeating-crossbow",
+      "Arbalète à répétition",
+      2.0
+    ],
+    [
+      "blow-pipe",
+      "Sarbacane",
+      0.5
+    ],
+    [
+      "sling",
+      "Fronde",
+      0.5
+    ],
+    [
+      "throwing-weapons",
+      "Armes de jet",
+      0.5
+    ]
+  ],
+  "Protection": [
+    [
+      "shield",
+      "Bouclier",
+      0.5
+    ],
+    [
+      "chainmail-or-breastplate",
+      "Cotte de mailles ou cuirasse",
+      1.0
+    ],
+    [
+      "full-plate",
+      "Armure de plates complète",
+      1.5
+    ],
+    [
+      "barding",
+      "Caparaçon",
+      1.0
+    ]
+  ],
+  "Poison et montures": [
+    [
+      "poison-weapon",
+      "Arme empoisonnée",
+      2.0
+    ],
+    [
+      "horse-basic",
+      "Cheval ordinaire",
+      6.0
+    ],
+    [
+      "horse-champion",
+      "Cheval de champion ou héros mineur",
+      11.0
+    ],
+    [
+      "horse-character",
+      "Cheval d’un autre personnage",
+      21.0
+    ]
+  ]
+};
+for(const [title,entries] of Object.entries(gear)){
+ const section=document.createElement('section');
+ section.innerHTML='<h2>'+title+'</h2>';
+ for(const [id,name,cost] of entries){
+  const label=document.createElement('label');
+  label.innerHTML='<input type="checkbox" id="'+id+'" value="'+cost+'">'+name+'<b>+'+fmt(cost)+'</b>';
+  section.append(label);
+ }
+ byId('items').append(section);
 }
-
+function calculate(raw,zhu){
+ let factor=1;
+ if(zhu){
+  factor=raw<=10?1:raw<=15?1.5:Math.ceil(raw/10);
+ }else{
+  for(const [low,high,multiplier] of [[11,15,1.5],[16,20,2],[21,30,3],[31,40,4],[41,50,5]]){
+   if(raw>=low && raw<=high) factor=multiplier;
+  }
+ }
+ const product=raw*factor;
+ return {factor,points:!zhu && raw>10?Math.ceil(product):product};
+}
+function refresh(){
+ const cost=[...document.querySelectorAll('#items :checked')].reduce((sum,item)=>sum+Number(item.value),0);
+ byId('extra').textContent=fmt(cost)+' pts';
+ const raw=fields.reduce((sum,input,i)=>{
+  const delta=(input.valueAsNumber-profiles[0][i])*weights[i];
+  input.nextElementSibling.textContent=input.validity.valid?(delta>0?'+':'')+fmt(delta):'—';
+  return sum+delta;
+ },5);
+ if(fields.some(input=>!input.validity.valid)){
+  byId('formula').textContent='Saisis douze valeurs entières positives ou nulles.';
+  byId('total').textContent=byId('compare').textContent='';
+  return;
+ }
+ const zhu=byId('mode').value==='zhu';
+ const {factor,points}=calculate(raw,zhu);
+ byId('formula').textContent='Profil '+fmt(raw)+' × '+fmt(factor)+(points===raw*factor?' = ':' ≈ ')+fmt(points)+' pts · Équipement +'+fmt(cost);
+ byId('compare').textContent=(zhu?'WFB2':'Zhu')+' avec équipement : '+fmt(calculate(raw,!zhu).points+cost)+' pts';
+ byId('total').textContent=fmt(points+cost)+' pts';
+}
+function clearGear(){
+ document.querySelectorAll('#items :checked').forEach(item=>item.checked=false);
+ refresh();
+}
+function preset(index){
+ fields.forEach((field,i)=>field.value=profiles[index][i]);
+ clearGear();
+}
+document.querySelectorAll('nav button').forEach((button,i)=>button.onclick=()=>preset(i));
+byId('clear').onclick=clearGear;
+document.addEventListener('input',refresh);
+preset(0);
 </script>
-</body>
 </html>
-
-	
