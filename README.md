@@ -1,10 +1,22 @@
-# Oldhammer · Calculateur de points
+# Oldhammer · Point Value Calculator
 
-Adaptation française de [wh2epvc](https://github.com/primarchofistanbul/wh2epvc) de primarchofistanbul. Télécharger `index.html` et l’ouvrir dans un navigateur. Fonctionne hors ligne.
+[Français](#français) · Based on [primarchofistanbul’s wh2epvc](https://github.com/primarchofistanbul/wh2epvc).
+
+Download `index.html` and open it in a browser. The calculator works offline. English is the default. Use the **EN / FR** selector to switch languages without changing stats, equipment or scoring mode. The browser remembers the choice when local storage is available.
+
+Compare [Zhu’s Universal Points System](https://realmofzhu.blogspot.com/2011/11/oldhammer-universal-points-system.html) with the original WFB2 calculator. Both start from a 5-point human and add equipment after multiplying the profile cost. Selecting Human, Elf or Ogre clears equipment. Their unequipped costs are 5, 8 and 37 points respectively.
+
+For fractional profile costs, this adaptation applies ×1 up to 10, ×1.5 above 10 through 15, then multiplies by the profile cost divided by 10 rounded up to the next integer. The product stays unrounded. Original mode retains the original calculator’s gaps between bands and upward rounding above 10. Both accept zeros and stats over 10. Magic and hero status are excluded.
+
+## Français
+
+Le sélecteur **EN / FR** change la langue sans modifier le profil, l’équipement ni le mode de calcul. L’anglais est la langue par défaut. Le navigateur mémorise le choix si le stockage local est disponible.
+
+Adaptation bilingue de [wh2epvc](https://github.com/primarchofistanbul/wh2epvc) de primarchofistanbul. Télécharger `index.html` et l’ouvrir dans un navigateur. Fonctionne hors ligne.
 
 Le calculateur affiche simultanément le coût selon [Oldhammer: Universal Points System de Zhu](https://realmofzhu.blogspot.com/2011/11/oldhammer-universal-points-system.html) et le barème du calculateur WFB2 d’origine. Sélectionner le mode pour détailler le calcul. Les boutons Humain, Elfe et Ogre réinitialisent aussi l’équipement.
 
-## Calcul
+### Calcul
 
 La référence est l’humain à 5 points. Les écarts pondérés des douze caractéristiques donnent le coût brut. Le mode Zhu conserve les fractions et applique le facteur d’Ugezod sans plafond.
 
