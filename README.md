@@ -1,6 +1,6 @@
 # Oldhammer · Point Value Calculator
 
-[Français](#français) · Based on [primarchofistanbul’s wh2epvc](https://github.com/primarchofistanbul/wh2epvc).
+[Open calculator](https://dreadaxe.github.io/wh2epvc/) · [Benchmark](https://dreadaxe.github.io/wh2epvc/#benchmark) · [Français](#français) · Based on [primarchofistanbul’s wh2epvc](https://github.com/primarchofistanbul/wh2epvc).
 
 Download `index.html` and open it in a browser. The calculator works offline. English is the default. Use the **EN / FR** selector to switch languages without changing stats, equipment or scoring mode. The browser remembers the choice when local storage is available.
 
@@ -36,8 +36,8 @@ Les 22 suppléments d’équipement viennent du calculateur WFB2 et s’ajoutent
 | Elfe | 8 | 8 |
 | Ogre | 18,5 | 37 |
 
-## WFB3 · Comparison / Comparaison
+## Benchmark
 
-[Points for Creatures, WFB3 via RulesPal](https://www.rulespal.com/warhammer-fantasy-battle-third-edition/rulebook) provides 83 numeric benchmarks. Demonic Servant is omitted because its value is unclear. Compare unequipped costs only. The reference selector never loads a stat line. Human, Elf and Ogre load Zhu profiles and select the corresponding benchmark. Custom uses a human base plus weighted differences, multiplied by a fixed factor (default ×1). Settings last until reload.
+Expand a creature for its stats and selected V3 rules. V2 uses [Ravening Hordes](https://www.scribd.com/document/862548473/1987-Ravening-Hordes) list entries and V3 uses [Points for Creatures](https://www.rulespal.com/warhammer-fantasy-battle-third-edition/rulebook). The Goblin and Zombie fractions need scan verification. V2 formula and Zhu are calculations on the same input. The gap cannot be attributed to rules alone. A star marks a personal rule saved in this browser. Comparing your own stats is temporary.
 
-Le tableau reprend 83 valeurs numériques de la transcription du livre de règles. La valeur du Demonic Servant est illisible. La sélection change uniquement le coût de référence. Les boutons de profil chargent les caractéristiques de Zhu et sélectionnent le repère WFB3 correspondant. La ligne personnalisée utilise une base humaine et des écarts pondérés, puis un multiplicateur fixe (×1 par défaut). Le rechargement réinitialise ces réglages.
+Déplie une entrée pour voir son profil et les règles V3 disponibles. Les colonnes V2 et V3 reprennent les tarifs de listes et du livre de règles respectivement. Les fractions des gobelins et zombies restent à vérifier. Les deux formules utilisent le même profil. Les écarts ne chiffrent pas à eux seuls les règles spéciales. Les règles personnelles restent dans le navigateur. Les profils de comparaison saisis sont temporaires.
