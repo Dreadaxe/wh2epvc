@@ -44,29 +44,44 @@ th,td{text-align:right;border-bottom:1px solid #ded5c0;padding:7px 3px}
 th:first-child{text-align:left}
 #reference{margin:4px 0}
 @media(max-width:480px){#panel{padding:10px}#comparison{font-size:14px}}
+
+.tabs{display:flex;gap:12px;margin:12px 0 18px;border-bottom:1px solid #b9af96}
+.tabs a{padding:9px 14px;text-decoration:none;font-weight:bold}
+.tabs [aria-current=page]{background:#193c37;color:white}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.filters input{padding:9px;min-width:0;font:inherit;flex:1;background:#fffcf3;border:1px solid #b9af96}
+.scroll{overflow:auto;max-height:70vh;background:#fffcf3}
+#book{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#book thead th{position:sticky;top:0;background:#193c37;color:white;z-index:1}
+#book th,#book td{padding:8px}
+#book th button{border:none;background:none;text-align:left;color:#783426;font-weight:bold;padding:4px}
+#book button:hover{background:#e8dfcb}
+.info{text-align:left;background:#f2ecdd}
+.info button{margin:3px;font-size:14px}
+.info h3{margin:8px 0 4px;font-size:15px}
+.rule{display:block;vertical-align:top;max-width:100%}
+.rule div{white-space:pre-wrap;overflow-wrap:anywhere}
+.info form label{display:block;margin:8px 0}
+.info form input,.info textarea{display:block;width:100%;padding:6px;border:1px solid #b9af96;font:inherit}
+.info textarea{min-height:110px}
+.rule div{padding:10px;background:#193c37;color:#fff;max-width:65ch}
+.line{display:grid;grid-template-columns:repeat(12,1fr);margin:8px 0;text-align:center}
+.line b{display:block}
+@media(max-width:640px){.line{grid-template-columns:repeat(6,1fr)}#book{font-size:13px;table-layout:fixed}#book td,#book th{padding:4px 1px;overflow-wrap:anywhere}#book th:first-child{width:29%}#book th button{font-size:13px;overflow-wrap:anywhere}#book th:nth-child(5){width:17%}}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
-<nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu · Universal Points System</option><option value="classic" data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
+<small>OLDHAMMER / WFB 2 + 3</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<div class="tabs"><a id="goCalc" href="#calculator" data-fr="Calculateur">Calculator</a><a id="goBench" href="#benchmark">Benchmark</a></div>
+<section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu · Universal Points System</option><option value="classic" data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
 <section id="stats" aria-label="Characteristics and point adjustments"></section>
 <div class="result" aria-live="polite"><div><div id="formula"></div><div id="compare"></div></div><strong id="total"></strong></div>
 <section id="panel">
-<h2 data-fr="Comparaison des profils sans équipement">Unequipped profile comparison</h2>
-<label><span data-fr="Référence WFB3">WFB3 reference</span> <select id="reference"></select></label>
-<p data-fr="La référence donne un coût de comparaison. Elle ne modifie pas les caractéristiques saisies. Les noms sont ceux de la VO.">The reference provides a benchmark and leaves your stats unchanged. Names follow the English rulebook.</p>
-<table id="comparison"><thead><tr><th data-fr="Méthode">Method</th><th>Points</th><th data-fr="Écart WFB3">vs WFB3</th></tr></thead>
-<tbody>
-<tr><th>WFB3</th><td id="official"></td><td>—</td></tr>
-<tr><th>WFB2</th><td id="classicPts"></td><td id="classicDiff"></td></tr>
-<tr><th>Zhu</th><td id="zhuPts"></td><td id="zhuDiff"></td></tr>
-<tr><th data-fr="Personnalisé">Custom</th><td id="customPts"></td><td id="customDiff"></td></tr>
-</tbody></table>
-<p><a href="https://www.rulespal.com/warhammer-fantasy-battle-third-edition/rulebook">WFB3 · Points for Creatures</a> · <span data-fr="Coût minimal si plusieurs variantes existent. Écart = estimation − référence.">Lowest cost where variants exist. Difference = estimate − reference.</span></p>
+<div><span data-fr="Estimation personnalisée sans équipement">Custom estimate without equipment</span> · <b id="customPts"></b></div>
 <details><summary data-fr="Réglages personnalisés">Custom settings</summary>
 <p data-fr="Modifie la base humaine, les coûts par point et le multiplicateur fixe. Le facteur fixe remplace celui de Zhu.">Adjust the human base, cost per stat point and fixed multiplier. The fixed multiplier replaces Zhu’s factor.</p>
 <div id="tuning"></div>
@@ -79,6 +94,17 @@ th:first-child{text-align:left}
 <details open><summary><span data-fr="Équipement WFB2">WFB2 equipment</span> · <span id="extra"></span></summary>
 <p data-fr="Une arme de base est comprise. Ces suppléments du calculateur WFB2 sont ajoutés après multiplication dans les deux modes.">One hand weapon is included. Both modes add WFB2 equipment costs after applying the multiplier.</p>
 <button id="clear" data-fr="Retirer l’équipement">Clear equipment</button><div id="items"></div></details>
+</section>
+<section id="bench" hidden>
+<h2 data-fr="Comparaison des coûts">Cost comparison</h2>
+<p data-fr="V2 et V3 indiquent les tarifs publiés. Zhu et V2 calculée utilisent les mêmes caractéristiques, sans équipement ni options. — donnée manquante, ? lecture incertaine, ★ règle personnelle.">V2 and V3 are published prices. Zhu and V2 formula use the same stats without gear or upgrades. — missing data, ? uncertain reading, ★ personal rule.</p>
+<div class="filters"><input type="search" id="search" aria-label="Search / Rechercher" placeholder="Search / Rechercher">
+<select id="filter" aria-label="Filter / Filtrer"><option value="all" data-fr="Toutes les entrées">All entries</option><option value="rules" data-fr="Avec règles">With rules</option><option value="stats" data-fr="Avec profil">With stats</option><option value="both" data-fr="Avec les deux tarifs">Both prices</option></select><output id="count"></output></div>
+<p data-fr="Déplie une ligne, puis survole ou touche une règle. Les coûts en plus sont indiqués séparément.">Expand a row, then hover over or tap a rule. Extra costs are listed separately.</p>
+<p data-fr="Le nombre après le nom indique le nombre de règles. * Saisie personnelle temporaire, effacée au rechargement.">The number after the name counts rules. * Personal input clears on reload.</p><div class="scroll"><table id="book"><thead><tr><th data-fr="Créature">Creature</th><th>V2</th><th>V3</th><th>Zhu</th><th data-fr="V2 calculée">V2 formula</th><th>V3 − Zhu</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p><a href="https://www.scribd.com/document/862548473/1987-Ravening-Hordes">V2 · Ravening Hordes</a> · <a href="https://www.rulespal.com/warhammer-fantasy-battle-third-edition/rulebook">V3 · Points for Creatures</a> · <a href="https://realmofzhu.blogspot.com/2011/11/oldhammer-universal-points-system.html">Zhu · O:UPS</a></p>
+<p data-fr="Les listes V2 et les coûts de base V3 peuvent couvrir des équipements différents. L’écart ne mesure pas le prix des règles. Les notices résument les effets de la V3 et les options sont des exemples soumis aux listes d’armée.">V2 lists and V3 base prices can include different gear. The difference does not price special rules. Notes summarise V3 effects and upgrade examples are subject to army list restrictions.</p>
+</section>
 <footer><span data-fr="Adapté de">Adapted from</span> <a href="https://github.com/primarchofistanbul/wh2epvc" data-fr="wh2epvc de primarchofistanbul">wh2epvc by primarchofistanbul</a> · <a href="https://realmofzhu.blogspot.com/2011/11/oldhammer-universal-points-system.html">Oldhammer: Universal Points System, The Realm of Zhu</a></footer>
 <script>
 const byId=id=>document.getElementById(id);
@@ -257,13 +283,156 @@ const references={
  "Warboar": 16,
  "Elemental": 1000
 };
-const reference=byId('reference');
-for(const name of Object.keys(references).sort()){
- const option=document.createElement('option');
- option.value=name;
- translate.push(()=>option.textContent=name+' · '+fmt(references[name])+' pts');
- reference.append(option);
+const published2={Troll:66,Ghoul:2.75,Goblin:2.25,Zombie:1.25,Skeleton:2.75};
+const stock={Human:profiles[0],'Elf/Dark Elf':profiles[1],Ogre:profiles[2],Troll:[6,3,1,5,4,3,1,3,4,4,6,6],Goblin:[4,2,3,3,3,1,2,1,5,5,5,5],Dwarf:[3,4,3,3,4,1,2,1,9,7,9,9]};
+const notes={
+ Human:[
+ ['Scouts','Éclaireurs','Use skirmisher rules except 7 and 8. Scouts can charge normally and stand against charges. Add the flat fee after equipment if allowed by the list.','Appliquez les règles des tirailleurs sauf les points 7 et 8. Les éclaireurs peuvent charger normalement et tenir face à une charge. Ajoutez le forfait après équipement si la liste le permet.',5],
+ ['Flagellants','Flagellants','Frenzy, double Attacks and hatred of Chaos troops. Shields are allowed but armour is forbidden. Add the fee after equipment.','Frénésie, Attaques doublées et haine des troupes chaotiques. Le bouclier est autorisé, les armures sont interdites. Ajoutez le supplément après équipement.',4]],
+ Ogre:[
+ ['Fear','Peur','Living creatures shorter than 10 feet fear Ogres.','Les ogres inspirent la peur aux créatures vivantes de moins de 10 pieds.'],
+ ['Armour penetration','Pénétration d’armure','Apply −1 to the armour save against an Ogre’s blows.','Les coups de l’ogre infligent un malus de −1 à la sauvegarde d’armure.'],
+ ['Goblin employers','Employeurs gobelinoïdes','An Ogre serving goblinoids loses 1 Leadership. Its price stays the same.','Au service des gobelinoïdes, l’ogre perd 1 en Commandement sans changement de coût.',0],
+ ['Magic','Magie','Ogre wizards cannot progress past level 5.','Les sorciers ogres ne dépassent pas le niveau 5.']],
+ Mammoth:[
+ ['Large target','Grande cible','Treat the Mammoth as a large target for shooting.','Le mammouth compte comme une grande cible pour les tirs.'],
+ ['Fear +1','Peur +1','Applies against creatures shorter than 10 feet.','S’applique aux créatures mesurant moins de 10 pieds.'],
+ ['Stomps','Piétinements','Resolve two normal attacks. Each successful wound inflicts D6 wounds.','Résolvez deux attaques ordinaires. Chaque blessure inflige 1D6 blessures.'],
+ ['Trunk','Trompe','One attack against a target under 10 feet. A hit throws the victim into its unit. The victim takes an automatic S5 hit and the rest take D6 S3 hits. Each can inflict one wound.','Une attaque contre une cible de moins de 10 pieds. Si elle touche, la victime est projetée dans son unité et subit une touche automatique de F5. Le reste de l’unité subit 1D6 touches de F3. Chaque touche peut infliger une blessure.'],
+ ['Crew','Équipage','At least one human or equivalent is required. A howdah accommodates up to ten crew. See War Beasts.','Au moins un humain ou équivalent est requis. La nacelle transporte jusqu’à dix membres d’équipage. Voir War Beasts.']],
+ Troll:[
+ ['Fear','Peur','Creatures shorter than 10 feet fear Trolls.','Les trolls inspirent la peur aux créatures de moins de 10 pieds.'],
+ ['Stupidity','Stupidité','Test at the start of your turn. On failure apply Stupidity until the next test. In melee half stop fighting. An odd model fights on 4+.','Testez au début de votre tour. En cas d’échec, appliquez la stupidité jusqu’au prochain test. Au combat, la moitié cesse de se battre. La figurine en surnombre combat sur 4+.'],
+ ['Regeneration','Régénération','At turn end roll for each wounded or slain Troll. On 4+ restore all wounds lost that turn. Mixed fire or acid damage requires a 6. No roll for damage entirely from fire or acid, or while wearing armour. Track characters separately.','En fin de tour, pour chaque troll blessé ou tué, un 4+ annule les blessures du tour. Il faut un 6 si une partie provient du feu ou de l’acide. Aucun jet en armure ou si tous les dégâts sont dus au feu ou à l’acide. Traitez les personnages séparément.'],
+ ['Regurgitate','Vomissement','Once per battle, the unit may replace its three attacks per Troll with one automatic S5 hit each. Ignore all armour, even magical. A wound inflicts D3 wounds.','Une fois par bataille, les trolls de l’unité remplacent ensemble leurs trois attaques chacun par une touche automatique de F5 par troll. Ignorez toute armure, même magique. Une blessure inflige 1D3 blessures.'],
+ ['Thump','Coup de massue','Replace three attacks with one against a model in contact. Add 2 to WS and Strength, apply −3 to armour and inflict D3 wounds if successful.','Remplacez trois attaques par une contre un adversaire au contact. Ajoutez 2 à la CC et à la Force. La sauvegarde subit −3 et une blessure inflige 1D3 blessures.'],
+ ['Armour penetration','Pénétration d’armure','Normal blows impose −2 on armour saves.','Les coups ordinaires imposent −2 à la sauvegarde d’armure.']],
+ Goblin:[
+ ['Animosity','Animosité','Apply animosity against other goblinoid units.','Appliquez l’animosité envers les autres unités gobelinoïdes.'],
+ ['Hatred','Haine','Goblins hate Dwarfs and Gnomes.','Les gobelins haïssent les nains et les gnomes.'],
+ ['Fear of Elves','Peur des elfes','Goblins fear an enemy Elf unit if its numbers exceed half their own.','Les gobelins craignent une unité elfe ennemie si son effectif dépasse la moitié du leur.']],
+ 'Elf/Dark Elf':[
+ ['Armour','Armure','Double movement penalties from armour.','Doublez les pénalités de mouvement dues à l’armure.'],
+ ['Dark Elves','Elfes noirs','Dark Elves hate the other Elf kindreds.','Les elfes noirs haïssent les autres peuples elfes.']],
+ Dwarf:[
+ ['Armour','Armure','Armour does not reduce a Dwarf’s movement of 3.','Le Mouvement de 3 du nain reste inchangé en armure.'],
+ ['Hatred','Haine','Dwarfs hate all goblinoids.','Les nains haïssent tous les gobelinoïdes.'],
+ ['Animosity','Animosité','Dwarfs suffer animosity towards friendly Elves. An Elf cannot lead or join a Dwarf unit.','Animosité envers les elfes alliés. Un elfe ne peut ni diriger ni rejoindre une unité naine.']]
+};
+const opened=new Set();
+let personal={},mine={};
+const noteKey='wh2epvc.rules.v1';
+try{mine=JSON.parse(localStorage.getItem(noteKey))||{}}catch{}
+function saveNotes(){
+ try{localStorage.setItem(noteKey,JSON.stringify(mine))}
+ catch{alert(tr('Storage unavailable. Notes last until reload.','Stockage indisponible. Notes conservées jusqu’au rechargement.'))}
+ renderBook();
 }
+function showPage(){
+ const active=location.hash==='#benchmark';
+ byId('calc').hidden=active;
+ byId('bench').hidden=!active;
+ byId('goCalc').setAttribute('aria-current',active?'false':'page');
+ byId('goBench').setAttribute('aria-current',active?'page':'false');
+ if(active) renderBook();
+}
+function el(parent,tag,value){
+ const node=document.createElement(tag);
+ if(value!=null)node.textContent=value;
+ parent.append(node);
+ return node;
+}
+function renderBook(){
+ const rows=byId('rows'),filter=byId('filter').value;
+ const q=byId('search').value.toLowerCase().trim();
+ rows.replaceChildren();
+ let count=0;
+ const names=Object.keys(references).sort((a,b)=>Number(!!notes[b])-Number(!!notes[a])||a.localeCompare(b));
+ for(const name of names){
+  const profile=personal[name]||stock[name],rules=[...(notes[name]||[]),...(mine[name]||[]).map(([title,body,price],index)=>['★ '+title,'★ '+title,body,body,price,index])];
+  if(filter==='rules'&&!rules.length||filter==='stats'&&!profile||filter==='both'&&!published2[name])continue;
+  if(![name,...rules.flatMap(r=>r.slice(0,2))].join(' ').toLowerCase().includes(q))continue;
+  count++;
+  const raw=profile?.reduce((v,x,i)=>v+(x-profiles[0][i])*weights[i],5);
+  const z=profile?calculate(raw,true).points:null;
+  const row=el(rows,'tr');
+  const label=el(row,'th');label.scope='row';
+  const btn=el(label,'button');
+  const suffix=(personal[name]?' *':'')+(rules.length?' · '+rules.length:'');
+  el(row,'td',published2[name]?fmt(published2[name])+(['Goblin','Zombie'].includes(name)?' ?':''):'—');
+  for(const n of [references[name],z,profile?calculate(raw,false).points:null,profile?references[name]-z:null])el(row,'td',n==null?'—':fmt(n));
+  const detail=el(rows,'tr');
+  function toggle(){
+   detail.hidden=!opened.has(name);
+   btn.textContent=(detail.hidden?'▸ ':'▾ ')+name+suffix;
+   btn.setAttribute('aria-expanded',String(!detail.hidden));
+   if(!detail.hidden&&!detail.children.length)fillDetail();
+  }
+  btn.onclick=()=>{if(opened.has(name))opened.delete(name);else opened.add(name);toggle()};
+  function fillDetail(){
+   const cell=el(detail,'td');cell.colSpan=6;cell.className='info';
+   if(profile){
+    el(cell,'b',personal[name]?tr('Your input *','Ta saisie *'):['Human','Elf/Dark Elf','Ogre'].includes(name)?tr('Zhu example','Exemple de Zhu'):tr('V3 bestiary · OCR transcription','Bestiaire V3 · transcription OCR'));
+    const line=el(cell,'div');line.className='line';
+    profile.forEach((v,i)=>{const box=el(line,'span',stats[i][french()?1:0]);el(box,'b',v)});
+    const load=el(cell,'button',tr('Load in calculator','Charger dans le calculateur'));
+    load.onclick=()=>{fields.forEach((f,i)=>f.value=profile[i]);refresh();location.hash='calculator'};
+   }else el(cell,'p',tr('Stats not yet transcribed.','Caractéristiques non encore transcrites.'));
+   const use=el(cell,'button',tr('Compare my current stats','Comparer avec ma saisie'));
+   use.onclick=()=>{
+    if(fields.some(f=>!f.validity.valid)){el(cell,'p',tr('Check your stats first.','Vérifie les caractéristiques.'));return}
+    personal[name]=fields.map(f=>f.valueAsNumber);renderBook();
+   };
+   if(personal[name])el(cell,'button',tr('Remove my input','Retirer ma saisie')).onclick=()=>{delete personal[name];renderBook()};
+   if(name==='Skeleton')el(cell,'p',tr('V2 Skeleton Warrior includes a shield and a hand weapon or spear.','Le guerrier squelette V2 porte un bouclier et une arme de base ou une lance.'));
+   if(['Zombie','Goblin'].includes(name))el(cell,'p',tr('V2 fraction read as ¼ from OCR. Check the scan.','Fraction V2 lue comme ¼ dans l’OCR. À contrôler sur le scan.'));
+   el(cell,'h3',rules.length?tr('V3 special rules · selected effects','Règles spéciales V3 · sélection'):tr('V3 rules not yet indexed','Règles V3 non encore indexées'));
+   for(const [en,fr,desc,description,fee,localIndex] of rules){
+    const wrapper=el(cell,'div');wrapper.className='rule';
+    const button=el(wrapper,'button',tr(en,fr)+(fee==null?'':' · +'+fmt(fee)+' pts'));
+    const tip=el(wrapper,'div',tr(desc,description)+' '+(fee==null?tr('No separate price identified.','Aucun tarif distinct identifié.'):tr('V3 total without gear: ','Total V3 sans équipement : ')+fmt(references[name]+fee)+' pts'));
+    if(localIndex!=null){
+     const del=el(wrapper,'button',tr('Remove','Supprimer'));
+     del.onclick=()=>{if(confirm(tr('Delete this personal rule?','Supprimer cette règle personnelle ?'))){mine[name].splice(localIndex,1);saveNotes()}};
+    }
+    tip.id='note-'+count+'-'+cell.children.length+'-'+names.indexOf(name);
+    button.setAttribute('aria-controls',tip.id);
+    let pinned=false,hover=false;
+    const sync=()=>{tip.hidden=!pinned&&!hover;button.setAttribute('aria-expanded',String(!tip.hidden))};
+    wrapper.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;sync()}};
+    wrapper.onpointerleave=()=>{hover=false;sync()};
+    button.onclick=()=>{pinned=!pinned;hover=false;sync()};
+    button.onkeydown=e=>{if(e.key==='Escape'){pinned=hover=false;sync()}};
+    sync();
+   }
+   const edit=el(cell,'details');
+   el(edit,'summary',tr('Personal rule · local only','Règle personnelle · stockage local'));
+   const form=el(edit,'form');
+   const add=(en,fr,type)=>{
+    const l=el(form,'label',tr(en,fr));
+    const input=el(l,type==='textarea'?'textarea':'input');
+    if(type!=='textarea')input.type=type;
+    input.required=type!=='number';
+    return input;
+   };
+   const title=add('Name','Nom','text'),body=add('Full text','Texte intégral','textarea'),price=add('V3 surcharge (optional)','Supplément V3 (facultatif)','number');
+   price.step='any';
+   el(form,'button',tr('Add rule','Ajouter la règle'));
+   form.onsubmit=e=>{
+    e.preventDefault();
+    if(!title.value.trim()||!body.value.trim())return;
+    const entries=mine[name]||[];
+    mine[name]=[...entries,[title.value.trim(),body.value.trim(),price.value===''?null:price.valueAsNumber]];
+    saveNotes();
+   };
+  }
+  toggle();
+ }
+ byId('count').textContent=count+' / '+names.length;
+}
+byId('filter').onchange=renderBook;
+byId('search').oninput=renderBook;
+window.addEventListener('hashchange',showPage);
 const defaults=[5,...weights,1];
 const knobs=[['Base','Base'],...stats,['×','×']].map(([en,fr],i)=>{
  const label=document.createElement('label');
@@ -279,19 +448,13 @@ byId('resetTune').onclick=()=>{
  refresh();
 };
 function comparison(raw){
- const benchmark=references[reference.value];
- byId('official').textContent=fmt(benchmark);
+
+
  const params=knobs.map(input=>input.valueAsNumber);
  const custom=knobs.every(input=>input.validity.valid)
   ?fields.reduce((sum,input,i)=>sum+(input.valueAsNumber-profiles[0][i])*params[i+1],params[0])*params[13]
   :NaN;
- const estimates={classic:calculate(raw,false).points,zhu:calculate(raw,true).points,custom};
- for(const [key,value] of Object.entries(estimates)){
-  const valid=Number.isFinite(raw)&&Number.isFinite(value);
-  const delta=Number((value-benchmark).toFixed(6));
-  byId(key+'Pts').textContent=valid?fmt(value):'—';
-  byId(key+'Diff').textContent=valid?(delta>0?'+':'')+fmt(delta):'—';
- }
+ byId('customPts').textContent=Number.isFinite(raw)&&Number.isFinite(custom)?fmt(custom)+' pts':'—';
 }
 function refresh(){
  const cost=[...document.querySelectorAll('#items :checked')].reduce((sum,item)=>sum+Number(item.value),0);
@@ -319,22 +482,24 @@ function clearGear(){
  refresh();
 }
 function preset(index){
- reference.value=['Human','Elf/Dark Elf','Ogre'][index];
+
  fields.forEach((field,i)=>field.value=profiles[index][i]);
  clearGear();
 }
 document.querySelectorAll('nav button').forEach((button,i)=>button.onclick=()=>preset(i));
 byId('clear').onclick=clearGear;
-document.addEventListener('input',refresh);
+byId('calc').addEventListener('input',refresh);
 const storageKey='wh2epvc.language';
 try{
  if(localStorage.getItem(storageKey)==='fr') language.value='fr';
 }catch{} // Offline files may have no access to storage.
 language.onchange=()=>{
  applyLanguage();
+ showPage();
  try{localStorage.setItem(storageKey,language.value)}catch{}
 };
 preset(0);
 applyLanguage();
+showPage();
 </script>
 </html>
