@@ -126,9 +126,9 @@ th:first-child{text-align:left}
 <div class="result" aria-live="polite"><div><b>WFB3 · <span data-fr="Estimation">Estimate</span></b><div id="vz"></div></div><strong id="vtotal"></strong></div>
 <p id="vbase"></p>
 <small data-fr="Zhu UPS 2E — Blog 2012 · errata Spreadsheet v001 · profil seul">Zhu UPS 2E — Blog 2012 · errata Spreadsheet v001 · stats only</small>
-<h2 data-fr="Effet estimé des règles">Estimated rule effects</h2>
+<div id="effectsPanel"><h2 data-fr="Effet estimé des règles">Estimated rule effects</h2>
 <p data-fr="Chaque ligne compare avec et sans cette famille de règles, toutes les autres cases restant identiques. Les écarts ne s’additionnent pas. n indique le nombre de profils concernés.">Each row compares this rule family on and off with other selections fixed. Differences do not add up. n counts affected training profiles.</p>
-<div id="effects"></div>
+<div id="effects"></div></div>
 <p id="validation"></p>
 <details><summary data-fr="Méthode et vérification profil par profil">Method and profile checks</summary>
 <p data-fr="Régression ridge (λ = 2) sur le logarithme du coût du bestiaire, avec les 12 caractéristiques standardisées et 7 indicateurs binaires. Les variantes et conditions sont regroupées. Le modèle ignore les autres règles et les suppléments facultatifs. Des effets confondus peuvent même inverser le signe attendu.">Ridge regression (λ = 2) on log bestiary prices with 12 standardised stats and 7 binary flags. Variants and conditions are pooled. Other rules and optional upgrades are omitted. Confounding can even reverse the expected sign.</p>
@@ -841,13 +841,15 @@ function drawV3(){
   r.parts.forEach(p=>passage(out,p));
  }
  function score(){
-  const valid=draft.every(Number.isFinite),n=valid?estimate(model,draft,selected):NaN;
+  const valid=draft.every(Number.isFinite),outside=!!r&&!sample.includes(r);
+  const n=valid&&!outside?estimate(model,draft,selected):NaN;
+  byId("effectsPanel").hidden=outside;
   const unchanged=r&&draft.every((x,i)=>x===r.e.stats[i])&&features.every(k=>selected.has(k)===r.tags.has(k));
   showNeighbours(r,valid,unchanged&&sample.includes(r));
-  byId('vtotal').textContent='≈ '+pts(n);
+  byId('vtotal').textContent=Number.isFinite(n)?'≈ '+pts(n):'—';
   byId('vz').textContent='Zhu UPS 2E · '+pts(valid?zhuScore(rawValue(draft)).points:NaN);
   byId('published').textContent=r?r.name+' · '+tr('Original bestiary','Bestiaire d’origine')+' '+pts(r.e.points)+' · '+tr('Table','Tableau')+' '+pts(references[r.name])+(unchanged?'':' · '+tr('Modified','Modifié')):'';
-  byId('vbase').textContent=tr('Model without selected tags','Modèle sans les mots-clés cochés')+' · '+pts(valid?estimate(model,draft,new Set()):NaN);
+  byId('vbase').textContent=outside?tr('Outside the WFB3 sample · no model estimate.','Hors échantillon WFB3 · aucune estimation du modèle.'):tr('Model without selected tags','Modèle sans les mots-clés cochés')+' · '+pts(valid?estimate(model,draft,new Set()):NaN);
   [...b.children].forEach((l,i)=>{
    const key=features[i],t=new Set(selected);t.delete(key);
    const off=estimate(model,draft,t);t.add(key);
