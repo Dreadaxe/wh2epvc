@@ -102,14 +102,26 @@ th:first-child{text-align:left}
 .citation{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px dotted #b9af96;margin-top:8px}
 .citation button{padding:4px 8px;font-size:14px}
 @media(max-width:640px){#valueRows summary{grid-template-columns:12px 1fr auto}#valueRows .badge{grid-column:2}#valueRows summary b{grid-column:3;grid-row:1/3}}
+.heroTable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+.heroTable td,.heroTable th{padding:8px 10px}.heroTable thead{background:#193c37;color:white}
+.heroTable .mismatch{background:#ffe0ac;color:#792919;font-weight:bold}
+.heroTable tbody th{position:sticky;left:0;background:#eee7d3}
+#heroes .fine{font-size:14px;color:#48524e}
+#heroSummary{margin-bottom:5px}#heroLinks{gap:16px}
+#heroAudit .scores,.hissues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}
+.scores div{background:#fffcf3;padding:12px;border-top:3px solid #b38a47}
+.scores b{display:block;color:#193c37;font: bold 26px Georgia,serif}
+.hissues button{text-align:left;font-size:15px}
+#heroAudit h3{margin:12px auto 8px 0}
+#heroManual{width:120px;display:inline-block;margin-left:10px}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.8</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
-<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
+<small>OLDHAMMER / WFB 2 + 3 · v0.9</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
 <section id="stats" aria-label="Characteristics and point adjustments"></section>
@@ -136,7 +148,7 @@ th:first-child{text-align:left}
 <div class="line" id="vstats"></div>
 <p id="published"></p>
 <div class="result" aria-live="polite"><div><b>WFB3 · <span data-fr="Estimation">Estimate</span></b><div id="vz"></div></div><strong id="vtotal"></strong></div>
-<p id="vbase"></p>
+<p id="vbase"></p><button id="heroJump" hidden data-fr="Voir les héros de cette espèce">View heroes of this species</button>
 <small data-fr="Zhu UPS 2E — Blog 2012 · errata Spreadsheet v001 · profil seul">Zhu UPS 2E — Blog 2012 · errata Spreadsheet v001 · stats only</small>
 <div id="effectsPanel"><h2 data-fr="Effet estimé des règles">Estimated rule effects</h2>
 <p data-fr="Chaque ligne compare avec et sans cette famille de règles, toutes les autres cases restant identiques. Les écarts ne s’additionnent pas. n indique le nombre de profils concernés.">Each row compares this rule family on and off with other selections fixed. Differences do not add up. n counts affected training profiles.</p>
@@ -156,6 +168,32 @@ th:first-child{text-align:left}
 <p data-fr="Δ = prix du voisin dans le bestiaire moins celui de la fiche sélectionnée. L’écart inexpliqué retire l’effet estimé des caractéristiques en excluant les deux fiches du modèle. Il peut inclure plusieurs règles, des options et des erreurs du modèle. Les mots-clés comparent les textes, y compris les conditions et restrictions.">Δ = neighbour’s bestiary price minus the selected entry’s price. The unexplained amount subtracts the estimated stat effect with both profiles excluded from the fit. It can reflect multiple rules, options and model error. Keywords compare texts including conditions and restrictions.</p></details>
 </section>
 <div id="passages"></div>
+</section>
+<section id="heroes" hidden>
+<h2 data-fr="WFB3 · Progression des héros">WFB3 · Hero progression</h2>
+<p data-fr="Coût = base + niveau × min(base, 10). Dès 10 points, arrondir le résultat à l’entier supérieur. Le plafond de 10 s’applique au coût de chaque progression.">Cost = base + level × min(base, 10). Round totals of 10 or more up to the next integer. The cap of 10 applies to the cost per advance.</p>
+<div class="filters">
+<select id="heroPick" aria-label="Creature / Créature"></select>
+<select id="heroSource" aria-label="Base price / Prix de base"><option value="table" data-fr="Base du tableau V3">V3 table base</option><option value="base" data-fr="Base du bestiaire">Bestiary base</option><option value="manual" data-fr="Base personnelle">Custom base</option></select>
+<label id="manualLabel" hidden><span data-fr="Base en points">Base points</span><input id="heroManual" type="number" step="any" min="0" required value="5"></label>
+</div>
+<p id="heroNote"></p>
+<div id="heroSummary" class="result"></div>
+<div class="scroll"><table class="heroTable"><thead><tr><th data-fr="Niveau">Level</th><th data-fr="Publié">Published</th><th data-fr="Calculé">Formula</th><th data-fr="Écart">Gap</th><th data-fr="Hausse publiée">Price increase</th><th data-fr="Zhu · profil">Zhu · stats</th></tr></thead><tbody id="heroPrices"></tbody></table></div>
+<p class="fine" data-fr="Écart = publié − calculé. La hausse compare deux paliers publiés successifs, en partant du profil de base du bestiaire. Zhu UPS 2E utilise les caractéristiques visibles, sans les bonus de commandement, le statut de héros ni l’équipement.">Gap = published minus calculated. Increases compare consecutive published prices starting with the bestiary base. Zhu UPS 2E uses visible stats without unit bonuses, hero status or equipment.</p>
+<h2 data-fr="Profils publiés et progressions standard">Published profiles and standard advances</h2>
+<div class="scroll"><table class="heroTable" id="heroStats"></table></div>
+<p id="heroDiff"></p>
+<details><summary data-fr="Bonus standard par rapport au profil de base">Standard bonuses over the base profile</summary>
+<p data-fr="Chaque ligne donne les bonus cumulés depuis le profil de base. Le niveau indique leur somme avant plafonnement des caractéristiques.">Each row shows cumulative bonuses over the base profile. The level is their sum before stat caps.</p>
+<div class="scroll"><table class="heroTable" id="advanceGrid"></table></div></details>
+<p class="fine" data-fr="La première valeur est plafonnée à 10. Dans 10+3, le +3 s’applique à l’unité commandée. Les valeurs en orange diffèrent de la progression standard.">The first value is capped at 10. In 10+3, the +3 applies to the led unit. Amber cells differ from standard advances.</p>
+<div id="heroLinks" class="filters"></div>
+<h2 data-fr="Vérification sur toutes les espèces">Check across all species</h2>
+<p data-fr="23 séries complètes et 115 prix testables. Les cinq héros morts-vivants sont consultables à part, faute de profil ordinaire de référence. Les sorciers sont exclus.">23 complete series and 115 testable prices. The five Undead Heroes are shown separately because no ordinary base is listed. Wizards are excluded.</p>
+<div id="heroAudit"></div>
+<p data-fr="Les héros permettent de contrôler le tarif des progressions. Leur prix dépend déjà de la base raciale et ne permet pas de déduire séparément le coût des règles innées.">Heroes allow us to check advance pricing. Their price already depends on the racial base and cannot separately identify the price of innate rules.</p>
+<p class="fine" data-fr="Sources figées pour cette analyse · transcription WFB3, révision ece153e. Les divergences sont conservées en attendant la vérification des pages imprimées.">Fixed sources for this analysis · WFB3 transcription, revision ece153e. Discrepancies are retained pending checks against the printed pages.</p>
 </section>
 <section id="values" hidden>
 <h2 data-fr="WFB3 · Valeur des règles">WFB3 · Rule costs</h2>
@@ -847,6 +885,7 @@ function passage(parent,p){
  el(d,'div',p.body).className='original';
 }
 function drawV3(){
+ byId('heroJump').hidden=!heroSeries.some(g=>g.name===v.value);
  prepare();
  const r=corpus.find(r=>r.name===v.value),a=byId('vstats'),b=byId('effects'),out=byId('passages');
  a.replaceChildren();b.replaceChildren();out.replaceChildren();optionPanel(r);
@@ -1070,9 +1109,127 @@ function showCosts(){
 byId('valueQuery').oninput=showCosts;
 byId('clearValues').onclick=()=>{costFilter=-1;byId('valueQuery').value='';showCosts()};
 
+const heroSeries=[{"name":"Beastman","ch":1,"line":46,"end":51,"tableLine":52,"table":10,"base":10,"stats":["4","4","3","3","4","2","3","1","7","6","7","6"],"heroes":[["4","5","4","4","4","2","4","2","7","6","7","6","60"],["4","6","4","4","5","3","4","3","8+1","6","7","6","110"],["4","6","4","4","5","4","5","3","9+2","6","8+1","7+1","160"],["4","7","4","4","5","5","6","4","10+3","6","8+1","7+1","210"],["4","7","5","4","5","5","6","4","10+3","8+2","9+2","8+2","260"]]},{"name":"Centaur","ch":1,"line":86,"end":91,"tableLine":53,"table":30,"base":30,"stats":["8","3","4","4","3","2","3","2","7","7","7","7"],"heroes":[["8","4","5","5","3","2","4","3","7","7","7","7","80"],["8","5","5","5","4","3","4","4","8+1","7","7","7","130"],["8","5","5","5","4","4","5","4","9+2","7","8+1","8+1","180"],["8","6","5","5","4","5","6","5","10+3","7","8+1","8+1","230"],["8","6","6","5","4","5","6","5","10+3","9+2","9+2","9+2","280"]]},{"name":"Dwarf","ch":1,"line":177,"end":182,"tableLine":55,"table":8,"base":8,"stats":["3","4","3","3","4","1","2","1","9","7","9","9"],"heroes":[["3","5","4","4","4","1","3","2","9","7","9","9","48"],["3","6","4","4","5","2","3","3","10+1","7","9","9","88"],["3","6","4","4","5","3","4","3","10+2","7","10+1","10+1","128"],["3","7","4","4","5","4","5","4","10+3","7","10+1","10+1","168"],["3","7","5","4","5","4","5","4","10+3","9+2","10+2","10+2","208"]]},{"name":"Elf/Dark Elf","ch":1,"line":283,"end":288,"tableLine":58,"table":8,"base":8,"stats":["5","4","4","3","3","1","6","1","8","9","9","8"],"heroes":[["5","5","5","4","3","1","7","2","8","9","9","8","48"],["5","6","5","4","4","2","7","3","9+1","9","9","8","88"],["5","6","5","4","4","3","8","3","10+2","9","10+1","9+1","128"],["5","7","5","4","4","4","9","4","10+3","9","10+1","9+1","168"],["5","7","6","4","4","4","9","4","10+3","10+2","10+2","10+2","208"]]},{"name":"Fimir-Fimm","ch":1,"line":394,"end":399,"tableLine":59,"table":32,"base":32,"stats":["4","4","3","4","5","2","3","2","6","5","6","6"],"heroes":[["4","5","4","5","5","2","4","3","6","5","6","6","82"],["4","6","4","5","6","3","4","4","7+1","5","6","6","132"],["4","6","4","5","6","4","5","4","8+2","5","7+1","7+1","182"],["4","7","4","5","6","5","6","5","9+3","5","7+1","7+1","232"],["4","7","5","5","6","5","6","5","9+3","7+2","8+2","8+2","282"]]},{"name":"Gnome","ch":1,"line":434,"end":439,"tableLine":61,"table":5,"base":5,"stats":["4","4","3","3","2","1","3","1","8","7","7","8"],"heroes":[["4","5","4","4","2","1","4","2","8","7","7","8","30"],["4","6","4","4","3","2","4","3","9+1","7","7","8","55"],["4","6","4","4","3","3","5","3","10+2","7","8+1","9+1","80"],["4","7","4","4","3","4","6","4","10+3","7","8+1","9+1","105"],["4","7","5","4","3","4","6","4","10+3","9+2","9+2","10+2","150"]]},{"name":"Goblin","ch":1,"line":478,"end":483,"tableLine":62,"table":2.5,"base":2.5,"stats":["4","2","3","3","3","1","2","1","5","5","5","5"],"heroes":[["4","3","4","4","3","1","3","2","5","5","5","5","15"],["4","4","4","4","4","2","3","3","6+1","5","5","5","28"],["4","4","4","4","4","3","4","3","7+2","5","6+1","6+1","40"],["4","5","4","4","4","4","5","4","8+3","5","6+1","6+1","53"],["4","5","5","4","4","4","5","4","8+3","7+2","7+2","7+2","65"]]},{"name":"Halfling","ch":1,"line":530,"end":535,"tableLine":63,"table":3.5,"base":3.5,"stats":["3","2","4","2","2","1","5","1","6","7","6","8"],"heroes":[["3","3","5","3","2","1","6","2","6","7","6","8","21"],["3","4","5","3","3","2","6","3","7+1","7","6","8","39"],["3","4","5","3","3","3","7","3","8+2","7","7+1","9+1","56"],["3","5","5","3","3","4","8","4","9+3","7","7+1","9+1","74"],["3","5","6","3","3","4","8","4","9+3","9+2","8+2","10+2","91"]]},{"name":"Half-orc","ch":1,"line":566,"end":571,"tableLine":64,"table":5,"base":5,"stats":["4","3","3","3","3","1","3","1","7","6","7","7"],"heroes":[["4","4","4","4","3","1","4","2","7","6","7","7","30"],["4","5","4","4","4","2","4","3","8+1","6","7","7","55"],["4","5","4","4","4","3","5","3","9+2","6","8+1","8+1","80"],["4","6","4","4","4","4","6","4","10+3","6","8+1","8+1","105"],["4","6","5","4","4","4","6","4","10+3","8+2","9+2","9+2","150"]]},{"name":"Hobgoblin","ch":1,"line":610,"end":615,"tableLine":65,"table":5,"base":5,"stats":["4","3","2","3","4","1","3","1","7","6","6","6"],"heroes":[["4","4","3","4","4","1","4","2","7","6","6","6","30"],["4","5","3","4","5","2","4","3","8+1","6","6","6","55"],["4","5","3","4","5","3","5","3","9+2","6","7+1","7+1","80"],["4","6","3","4","5","4","6","4","10+3","6","7+1","7+1","105"],["4","6","4","4","5","4","7","4","10+3","8+2","8+2","8+2","130"]]},{"name":"Human","ch":1,"line":648,"end":653,"tableLine":66,"table":5,"base":5,"stats":["4","3","3","3","3","1","3","1","7","7","7","7"],"heroes":[["4","4","4","4","3","1","4","2","7","7","7","7","30"],["4","5","4","4","4","2","4","3","8+1","7","7","7","55"],["4","5","4","4","4","3","5","3","9+2","7","8+1","8+1","80"],["4","6","4","4","4","4","6","4","10+3","7","8+1","8+1","105"],["4","6","5","4","4","4","6","4","10+3","9+2","9+2","9+2","130"]]},{"name":"Were","ch":1,"line":744,"end":758,"tableLine":67,"table":15,"base":15,"stats":["4","4","3","4","4","1","4","1","8","6","8","8"],"heroes":[["4","5","4","5","4","1","5","2","8","6","8","8","65"],["4","6","4","5","5","2","5","3","9+1","6","8","8","115"],["4","6","4","5","5","3","6","3","10+2","6","9+1","9+1","165"],["4","7","4","5","5","4","7","4","10+3","6","9+1","9+1","215"],["4","7","5","5","5","4","7","4","10+3","8+2","10+2","10+2","265"]]},{"name":"Lizardman","ch":1,"line":944,"end":949,"tableLine":71,"table":20,"base":20,"stats":["4","3","3","3","4","2","1","1","9","5","9","9"],"heroes":[["4","4","4","4","5","2","2","2","9","5","9","9","70"],["4","5","4","4","5","3","2","3","10+1","5","9","9","120"],["4","5","4","4","5","4","3","3","10+2","5","10+1","10+1","170"],["4","6","4","4","5","5","4","4","10+3","5","10+1","10+1","220"],["4","6","5","4","5","5","4","4","10+3","7+2","10+2","10+2","270"]]},{"name":"Orc","ch":1,"line":986,"end":991,"tableLine":72,"table":5.5,"base":5.5,"stats":["4","3","3","3","4","1","2","1","7","5","7","7"],"heroes":[["4","4","4","4","4","1","3","2","7","5","7","7","33"],["4","5","4","4","5","2","3","3","8+1","5","7","7","61"],["4","5","4","4","5","3","4","3","9+2","5","8+1","8+1","88"],["4","6","4","4","5","4","5","4","10+3","5","8+1","8+1","116"],["4","6","5","4","5","4","5","4","10+3","7+2","9+2","9+2","143"]]},{"name":"Pygmy","ch":1,"line":1022,"end":1027,"tableLine":73,"table":3,"base":3,"stats":["4","3","3","2","2","1","3","1","7","7","7","7"],"heroes":[["4","4","4","3","2","1","4","2","7","7","7","7","18"],["4","5","4","3","3","2","4","3","8+1","7","7","7","33"],["4","5","4","3","3","3","5","3","9+2","7","8+1","8+1","48"],["4","6","4","3","3","4","6","4","10+3","7","8+1","8+1","63"],["4","6","5","3","3","4","6","4","10+3","9+2","9+2","9+2","78"]]},{"name":"Skaven","ch":1,"line":1064,"end":1069,"tableLine":74,"table":4.5,"base":4.5,"stats":["5","3","3","3","3","1","4","1","6","6","5","7"],"heroes":[["5","4","4","4","3","1","5","2","6","6","5","7","28"],["5","5","4","4","4","2","5","3","7+1","6","5","7","50"],["5","5","4","4","4","3","6","3","8+2","6","6+1","8+1","72"],["5","6","4","4","4","4","7","4","9+3","6","6+1","8+1","95"],["5","6","5","4","4","4","7","4","9+3","8+2","7+2","9+2","117"]]},{"name":"Slann","ch":1,"line":1119,"end":1124,"tableLine":75,"table":7,"base":7,"stats":["4","3","2","3","4","1","3","1","8","7","9","9"],"heroes":[["4","4","3","4","4","1","4","2","8","7","9","9","42"],["4","5","3","4","5","2","4","3","9+1","7","9","9","77"],["4","5","3","4","5","3","5","3","10+2","7","10+1","10+1","112"],["4","6","3","4","5","4","6","4","10+3","7","10+1","10+1","147"],["4","6","4","4","5","4","6","4","10+3","9+2","10+2","10+2","182"]]},{"name":"Minotaur","ch":2,"line":162,"end":167,"tableLine":85,"table":40,"base":40,"stats":["6","4","3","4","4","3","3","2","9","5","7","6"],"heroes":[["6","5","4","5","4","3","4","3","9","5","7","6","90"],["6","6","4","5","5","4","4","4","10+1","5","7","6","140"],["6","6","4","5","5","5","5","4","10+2","5","8+1","7+1","190"],["6","7","4","5","5","6","6","5","10+3","5","8+1","7+1","240"],["6","7","5","5","5","6","6","5","10+3","7+2","9+2","8+2","290"]]},{"name":"Ogre","ch":2,"line":196,"end":201,"tableLine":86,"table":40,"base":38,"stats":["6","3","2","4","5","3","3","2","7","4","5","7"],"heroes":[["6","4","3","5","5","3","4","3","7","4","5","7","90"],["6","5","3","5","6","4","4","4","8+1","4","5","7","140"],["6","5","3","5","6","5","5","4","9+2","4","6+1","8+1","190"],["6","6","3","5","6","6","6","5","10+3","4","6+1","8+1","240"],["6","6","4","5","6","6","6","5","10+3","6+2","7+2","9+2","290"]]},{"name":"Treeman","ch":2,"line":237,"end":242,"tableLine":87,"table":280,"base":280,"stats":["6","8","3","6","7","6","2","4","9","9","9","9"],"heroes":[["6","9","4","7","7","6","3","5","9","9","9","9","330"],["6","10","4","7","8","7","3","6","10+1","9","9","9","380"],["6","10","4","7","8","8","4","6","10+2","9","10+1","10+1","430"],["6","10","4","7","8","9","5","7","10+3","9","10+1","10+1","480"],["6","10","5","7","8","9","5","7","10+3","10+2","10+2","10+2","530"]]},{"name":"Troglodyte","ch":2,"line":275,"end":280,"tableLine":88,"table":36,"base":36,"stats":["4","3","3","4","4","2","1","2","9","4","9","9"],"heroes":[["4","4","4","5","4","2","2","3","9","4","9","9","86"],["4","5","4","5","5","3","2","4","10+1","4","9","9","136"],["4","5","4","5","5","4","3","4","10+2","4","10+1","10+1","186"],["4","6","4","5","5","4","4","5","10+3","4","10+1","10+1","236"],["4","6","5","5","5","5","4","5","10+3","6+2","10+2","10+2","286"]]},{"name":"Troll","ch":3,"line":26,"end":31,"tableLine":89,"table":65,"base":65,"stats":["6","3","1","5","4","3","1","3","4","4","6","6"],"heroes":[["6","4","2","6","5","3","2","4","4","4","6","6","115"],["6","5","2","6","5","4","2","5","5+1","4","6","6","165"],["6","5","2","6","5","5","3","5","6+2","4","7+1","7+1","215"],["6","6","2","6","5","6","4","6","7+3","4","7+1","7+1","265"],["6","6","3","6","5","6","4","6","7+3","6+2","8+2","8+2","315"]]},{"name":"Gorgon","ch":4,"line":216,"end":221,"tableLine":158,"table":110,"base":110,"stats":["4","2","3","3","3","3","5","1","9","9","9","9"],"heroes":[["4","3","4","4","3","3","6","2","9","9","9","9","160"],["4","4","4","4","4","4","6","3","10+1","9","9","9","210"],["4","4","4","4","4","5","7","3","10+2","9","10+1","10+1","250"],["4","5","4","4","4","6","8","4","10+3","9","10+1","10+1","300"],["4","5","5","4","4","6","8","4","10+3","10+2","10+2","10+2","320"]]},{"name":"Undead Hero","ch":5,"line":211,"end":215,"table":null,"base":null,"heroes":[["4","3","3","4","3","1","3","2","7","7","7","7","30"],["4","4","3","4","4","2","3","3","8+1","7","7","7","55"],["4","4","3","4","4","3","4","3","9+2","7","8+1","8+1","85"],["4","5","3","4","4","4","5","4","10+3","7","8+1","8+1","105"],["4","5","4","4","4","4","5","4","10+3","9+2","9+2","9+2","130"]]}];
+const advances=[[0,1,1,1,0,0,1,1,0,0,0,0],[0,2,1,1,1,1,1,2,1,0,0,0],[0,2,1,1,1,2,2,2,2,0,1,1],[0,3,1,1,1,3,3,3,3,0,1,1],[0,3,2,1,1,3,3,3,3,2,2,2]];
+const hpick=byId('heroPick'),hsource=byId('heroSource'),hmanual=byId('heroManual');
+const heroLevel=i=>(i+1)*5;
+function heroCost(base,level,cap=true){
+ if(!Number.isFinite(base)||base<0)return null;
+ const sum=base+level*(cap?Math.min(base,10):base);
+ return sum>=10?Math.ceil(Number(sum.toPrecision(14))):sum;
+}
+function standardHero(g,i){
+ return g.stats?.map((n,j)=>{
+  const bonus=advances[i][j];
+  return String(Math.min(10,Number(n)+bonus))+(j>=8&&bonus?'+'+bonus:'');
+ });
+}
+function heroChanges(g,i){
+ const expected=standardHero(g,i);
+ if(!expected)return [];
+ return expected.flatMap((x,j)=>x===g.heroes[i][j]?[]:[{j,x,actual:g.heroes[i][j]}]);
+}
+function auditHeroes(source,cap=true){
+ return heroSeries.filter(g=>g.stats).flatMap(g=>g.heroes.map((r,i)=>{
+  const price=Number(r[12]),formula=heroCost(g[source],heroLevel(i),cap);
+  return {g,i,price,formula,diff:heroChanges(g,i)};
+ }));
+}
+function heroLink(parent,text,file,start,end){
+ const a=el(parent,'a',text+' ↗');a.href=fixedRoot+file+'.md#L'+start+(end?'-L'+end:'');
+ a.target='_blank';a.rel='noopener';
+}
+function heroOverview(){
+ const out=byId('heroAudit');out.replaceChildren();
+ const boxes=el(out,'div');boxes.className='scores';
+ for(const [source,cap,title] of [['table',true,tr('Table · published rule','Tableau · règle publiée')],['base',true,tr('Bestiary · published rule','Bestiaire · règle publiée')],['table',false,tr('Table · uncapped test','Tableau · test sans plafond')]]){
+  const all=auditHeroes(source,cap),hit=all.filter(a=>a.price===a.formula).length;
+  const box=el(boxes,'div');el(box,'b',hit+' / '+all.length);el(box,'span',title);
+ }
+ const from=hsource.value==='base'?'base':'table',rows=auditHeroes(from);
+ const bad=rows.filter(x=>x.price!==x.formula),changes=rows.filter(x=>x.diff.length);
+ const s=el(out,'div');s.className='filters';
+ el(s,'h3',tr('Discrepancies','Divergences')+' · '+(from==='base'?tr('Bestiary','Bestiaire'):tr('Table','Tableau')));
+ el(s,'button',from==='base'?tr('Use table','Utiliser le tableau'):tr('Use bestiary','Utiliser le bestiaire')).onclick=()=>{hsource.value=from==='base'?'table':'base';drawHeroes()};
+ el(out,'p',bad.length+tr(' prices and ',' prix et ')+changes.length+tr(' profiles differ. Select a row to inspect the source.',' profils divergent. Sélectionne une ligne pour consulter la source.'));
+ const grid=el(out,'div');grid.className='hissues';
+ for(const {g,i,price,formula,diff} of rows){
+  if(price===formula&&!diff.length)continue;
+  const detail=price!==formula?pts(price)+' ≠ '+pts(formula):'';
+  const tags=diff.map(({j,x,actual})=>stats[j][french()?1:0]+' '+actual+' ≠ '+x).join(', ');
+  el(grid,'button',[g.name+' · '+heroLevel(i),detail,tags].filter(Boolean).join(' · ')).onclick=()=>{
+   hpick.value=g.name;hsource.value=from;drawHeroes();hpick.focus();hpick.scrollIntoView({block:'center'});
+  };
+ }
+}
+function drawHeroes(){
+ const g=heroSeries.find(x=>x.name===hpick.value);
+ if(!g)return;
+ const manual=hsource.value==='manual';
+ byId('manualLabel').hidden=!manual;
+ const base=manual?(hmanual.validity.valid?hmanual.valueAsNumber:null):g[hsource.value];
+ const note=byId('heroNote'),priceRows=byId('heroPrices'),grid=byId('heroStats'),sum=byId('heroSummary'),links=byId('heroLinks');
+ [note,priceRows,grid,sum,links].forEach(n=>n.replaceChildren());
+ note.textContent=g.stats?tr('Table ','Tableau ')+pts(g.table)+tr(' · Bestiary ',' · Bestiaire ')+pts(g.base):tr('30 pts is the level 5 price. No base is given. Use a custom base to test a hypothesis.','30 pts est le prix du niveau 5. Aucune base indiquée. Utilise une base personnelle pour tester une hypothèse.');
+ if(g.name==='Ogre')el(note,'b',tr(' · The rulebook example uses 40 pts.',' · L’exemple du livre utilise 40 pts.'));
+ if(g.name==='Were')el(note,'b',tr(' · Wolf-man form',' · Forme de loup-garou'));
+ const head=el(el(grid,'thead'),'tr');el(head,'th',tr('Level','Niveau'));
+ for(const stat of stats)el(head,'th',stat[french()?1:0]);
+ const body=el(grid,'tbody');
+ if(g.stats){const r=el(body,'tr');el(r,'th',tr('Base','Base'));g.stats.forEach(x=>el(r,'td',x))}
+ let hits=0,previous=g.base;
+ const differences=[];
+ g.heroes.forEach((r,i)=>{
+  const lv=heroLevel(i),cost=heroCost(base,lv),price=Number(r[12]),line=el(priceRows,'tr');
+  const profile=r.slice(0,12).map(x=>parseInt(x,10));
+  if(cost===price)hits++;
+  el(line,'th',lv);el(line,'td',pts(price));el(line,'td',pts(cost));
+  const gap=el(line,'td',cost==null?'—':signedCost(price-cost));
+  if(cost!=null&&price!==cost)gap.className='mismatch';
+  el(line,'td',previous==null?'—':signedCost(price-previous));previous=price;
+  el(line,'td',pts(zhuScore(rawValue(profile)).points));
+  const row=el(body,'tr'),expected=standardHero(g,i);el(row,'th',lv);
+  r.slice(0,12).forEach((x,j)=>{
+   const cell=el(row,'td',x);
+   if(expected&&expected[j]!==x){
+    cell.className='mismatch';
+    differences.push(tr('Level ','Niveau ')+lv+' · '+stats[j][french()?1:0]+' '+x+tr(' instead of ',' au lieu de ')+expected[j]);
+   }
+  });
+ });
+ el(sum,'span',Number.isFinite(base)?pts(base)+' + '+tr('level','niveau')+' × '+fmt(Math.min(base,10)):tr('Base required','Base à renseigner'));
+ el(sum,'b',Number.isFinite(base)?hits+'/5 '+tr('matching prices','prix concordants'):'—');
+ byId('heroDiff').textContent=!g.stats?tr('No base for a stat check.','Pas de base pour vérifier les caractéristiques.'):differences.join(' • ')||tr('All five profiles follow the standard advances.','Les cinq profils suivent les progressions standard.');
+ heroLink(links,g.name,chapters[g.ch],g.line,g.end);
+ if(g.tableLine)heroLink(links,tr('Base price','Prix de base'),chapters[0],g.tableLine);
+ heroLink(links,tr('Cost rule','Règle de coût'),'character-models',63,71);
+ heroLink(links,tr('Advances','Progressions'),'character-models',79,157);
+ heroOverview();
+}
+function showHeroes(){
+ const bonusGrid=byId('advanceGrid');bonusGrid.replaceChildren();
+ const header=el(el(bonusGrid,'thead'),'tr');el(header,'th',tr('Level','Niveau'));
+ for(const stat of stats)el(header,'th',stat[french()?1:0]);
+ const rows=el(bonusGrid,'tbody');
+ advances.forEach((values,i)=>{
+  const row=el(rows,'tr');el(row,'th',heroLevel(i));
+  for(const x of values)el(row,'td',x?'+'+x:'—');
+ });
+ const name=hpick.value||'Ogre';
+ hpick.replaceChildren();
+ for(const g of [...heroSeries].sort((a,b)=>a.name.localeCompare(b.name)))option(hpick,g.name,g.name);
+ hpick.value=name;
+ if(!hsource.value)hsource.value='table';
+ drawHeroes();
+}
+hpick.onchange=hsource.onchange=hmanual.oninput=drawHeroes;
+byId('heroJump').onclick=()=>{
+ showHeroes();hpick.value=v.value;hsource.value='table';location.hash='heroes';
+};
+
 function showPage(){
- const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values'})[location.hash]||'calc';
- for(const key of ['calc','bench','wfb3','rules','values']){
+ const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes'})[location.hash]||'calc';
+ for(const key of ['calc','bench','wfb3','rules','values','heroes']){
   byId(key).hidden=key!==id;
   document.querySelector('.tabs a[href="#'+(key==='calc'?'calculator':key==='bench'?'benchmark':key)+'"]')?.setAttribute('aria-current',key===id?'page':'false');
  }
@@ -1081,6 +1238,7 @@ function showPage(){
  if(id==='wfb3')showV3();
  if(id==='rules')showRules();
  if(id==='values')showCosts();
+ if(id==='heroes')showHeroes();
 }
 function el(parent,tag,value){
  const node=document.createElement(tag);
