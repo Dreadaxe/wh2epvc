@@ -84,9 +84,9 @@ th:first-child{text-align:left}
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.4</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<small>OLDHAMMER / WFB 2 + 3 · v0.5</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
 <div class="tabs"><a id="goCalc" href="#calculator" data-fr="Calculateur">Calculator</a><a id="goBench" href="#benchmark">Benchmark</a></div>
-<section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu · Universal Points System</option><option value="classic" data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
+<section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
 <section id="stats" aria-label="Characteristics and point adjustments"></section>
 <div class="result" aria-live="polite"><div><div id="formula"></div><div id="compare"></div></div><strong id="total"></strong></div>
@@ -99,7 +99,7 @@ th:first-child{text-align:left}
 </details></section>
 <details><summary data-fr="Détail du calcul">How points are calculated</summary>
 <p data-fr="Les écarts sous les cases s’ajoutent aux 5 points de l’humain. Chaque point de CC vaut 0,5 point, de F ou E 1 point, de PV ou A 4 points. Les autres valent 0,25 point.">Start with 5 points for a human and add the adjustments below the stats. Each point of WS is worth 0.5 points, S and T are worth 1 each, and W and A are worth 4 each. All other stats are worth 0.25 per point.</p>
-<p data-fr="Facteur d’Ugezod de Zhu retenu pour les fractions entre les seuils entiers : ×1 jusqu’à 10 inclus, ×1,5 au-delà de 10 et jusqu’à 15 inclus, puis le coût brut divisé par 10 et arrondi au supérieur. Le produit reste exact.">For fractional values we apply Zhu’s Ugezod Factor as follows. Up to 10 points, use ×1. Above 10 and up to 15, use ×1.5. Above 15, divide the raw cost by 10 and round the factor up. Keep the exact product.</p>
+<p data-fr="Zhu UPS — Blog 2012 · errata Spreadsheet v001. Choix provisoire de la cellule P2. Sous 11, on garde le coût brut. À partir de 11, on arrondit le coût au supérieur avant de multiplier par 1,5 jusqu’à 15,1 inclus. Au-delà, le facteur vaut le coût brut divisé par 10 et arrondi au supérieur. P3 utilise d’autres seuils (10 et 16).">Zhu UPS — Blog 2012 · errata Spreadsheet v001. We provisionally use cell P2. Below 11, keep the raw cost. From 11, round the cost up before multiplying by 1.5 through 15.1 inclusive. Above 15.1, the factor is the raw cost divided by 10 and rounded up. P3 uses different thresholds (10 and 16).</p>
 <p data-fr="Le mode d’origine conserve les tranches entières du programme, les intervalles sans multiplicateur et l’arrondi supérieur au-dessus de 10. Les deux modes acceptent zéro. Les boutons de profil retirent l’équipement.">Original mode keeps the original calculator’s integer bands, gaps between bands and rounding up above 10. Both modes accept zero. Choosing a preset clears equipment.</p></details>
 <details open><summary><span data-fr="Équipement WFB2">WFB2 equipment</span> · <span id="extra"></span></summary>
 <p data-fr="Une arme de base est comprise. Ces suppléments du calculateur WFB2 sont ajoutés après multiplication dans les deux modes.">One hand weapon is included. Both modes add WFB2 equipment costs after applying the multiplier.</p>
@@ -107,13 +107,14 @@ th:first-child{text-align:left}
 </section>
 <section id="bench" hidden>
 <h2 data-fr="Comparaison des coûts">Cost comparison</h2>
+<p data-fr="Zhu UPS — Blog 2012 · errata Spreadsheet v001 (P2, provisoire)">Zhu UPS — Blog 2012 · errata Spreadsheet v001 (P2, provisional)</p>
 <p data-fr="V2 et V3 indiquent les tarifs publiés. Zhu et V2 calculée utilisent les mêmes caractéristiques, sans équipement ni options. — donnée manquante, ? lecture incertaine, ★ règle personnelle.">V2 and V3 are published prices. Zhu and V2 formula use the same stats without gear or upgrades. — missing data, ? uncertain reading, ★ personal rule.</p>
 <a href="https://oldhammer-wfb.lovable.app/">Oldhammer Rules Index</a> · <button id="syncStatus" disabled></button>
 <p data-fr="En orange, les divergences entre le tableau et la fiche. Écart = bestiaire − Zhu. Les profils variables restent sans estimation.">Amber marks differences between the table and the bestiary. Gap = bestiary − Zhu. Variable profiles have no estimate.</p>
 <div class="filters"><input type="search" id="search" aria-label="Search / Rechercher" placeholder="Search / Rechercher">
 <select id="filter" aria-label="Filter / Filtrer"><option value="all" data-fr="Toutes les entrées">All entries</option><option value="conflict" data-fr="Divergences V3">V3 discrepancies</option><option value="rules" data-fr="Avec règles">With rules</option><option value="stats" data-fr="Avec profil">With stats</option><option value="both" data-fr="Avec les deux tarifs">Both prices</option></select><output id="count"></output></div>
 <p data-fr="Déplie une ligne, puis survole ou touche une règle. Les coûts en plus sont indiqués séparément.">Expand a row, then hover over or tap a rule. Extra costs are listed separately.</p>
-<p data-fr="Le nombre après le nom compte les notices complémentaires. * Saisie personnelle temporaire, effacée au rechargement.">The number after the name counts extra notes. * Personal input clears on reload.</p><div class="scroll"><table id="book"><thead><tr><th data-fr="Créature">Creature</th><th>V2</th><th data-fr="V3 tableau">V3 table</th><th data-fr="V3 bestiaire">V3 bestiary</th><th>Zhu</th><th data-fr="V2 calculée">V2 formula</th><th data-fr="Écart">Gap</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p data-fr="Le nombre après le nom compte les notices complémentaires. * Saisie personnelle temporaire, effacée au rechargement.">The number after the name counts extra notes. * Personal input clears on reload.</p><div class="scroll"><table id="book"><thead><tr><th data-fr="Créature">Creature</th><th>V2</th><th data-fr="V3 tableau">V3 table</th><th data-fr="V3 bestiaire">V3 bestiary</th><th title="Zhu UPS — Blog 2012 · errata Spreadsheet v001 (P2)">Zhu UPS</th><th data-fr="V2 calculée">V2 formula</th><th data-fr="Écart">Gap</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p><a href="https://www.scribd.com/document/862548473/1987-Ravening-Hordes">V2 · Ravening Hordes</a> · <a href="https://github.com/Dreadaxe/oldhammer-rules-data/blob/main/content/rulebook/advanced-rules-gaming-and-points.md#points-for-creatures">V3 · Points for Creatures</a> · <a href="https://realmofzhu.blogspot.com/2011/11/oldhammer-universal-points-system.html">Zhu · O:UPS</a></p>
 <p data-fr="Les listes V2 et les coûts de base V3 peuvent couvrir des équipements différents. L’écart ne mesure pas le prix des règles. Les notices résument les effets de la V3 et les options sont des exemples soumis aux listes d’armée.">V2 lists and V3 base prices can include different gear. The difference does not price special rules. Notes summarise V3 effects and upgrade examples are subject to army list restrictions.</p>
 </section>
@@ -198,17 +199,22 @@ function applyLanguage(){
  translate.forEach(update=>update());
  refresh();
 }
+// Provisional errata from oldhammer-statcalc-v001.ods, "profile value", P2.
+function zhuScore(raw){
+ const base=raw<11?raw:Math.ceil(raw);
+ const factor=raw<11?1:raw<=15.1?1.5:Math.ceil(raw/10);
+ return {base,factor,points:base*factor};
+}
 function calculate(raw,zhu){
+ if(zhu)return zhuScore(raw);
  let factor=1;
- if(zhu){
-  factor=raw<=10?1:raw<=15?1.5:Math.ceil(raw/10);
- }else{
+ {
   for(const [low,high,multiplier] of [[11,15,1.5],[16,20,2],[21,30,3],[31,40,4],[41,50,5]]){
    if(raw>=low && raw<=high) factor=multiplier;
   }
  }
  const product=raw*factor;
- return {factor,points:!zhu && raw>10?Math.ceil(product):product};
+ return {base:raw,factor,points:raw>10?Math.ceil(product):product};
 }
 const chapters=['advanced-rules-gaming-and-points','bestiary-races','bestiary-giant-races','bestiary-creatures','bestiary-creatures-of-chaos','bestiary-undead-and-ethereal','bestiary-demons-and-elementals'];
 const sourceRoot='https://github.com/Dreadaxe/oldhammer-rules-data/blob/main/content/rulebook/';
@@ -536,9 +542,9 @@ function refresh(){
   return;
  }
  const zhu=byId('mode').value==='zhu';
- const {factor,points}=calculate(raw,zhu);
- byId('formula').textContent=tr('Profile ','Profil ')+fmt(raw)+' × '+fmt(factor)+(points===raw*factor?' = ':' ≈ ')+fmt(points)+' pts · '+tr('Equipment','Équipement')+' +'+fmt(cost);
- byId('compare').textContent=(zhu?'WFB2':'Zhu')+tr(' with equipment: ',' avec équipement : ')+fmt(calculate(raw,!zhu).points+cost)+' pts';
+ const {base,factor,points}=calculate(raw,zhu);
+ byId('formula').textContent=tr('Profile ','Profil ')+fmt(raw)+(base===raw?'':' → '+fmt(base))+' × '+fmt(factor)+(points===base*factor?' = ':' ≈ ')+fmt(points)+' pts · '+tr('Equipment','Équipement')+' +'+fmt(cost);
+ byId('compare').textContent=(zhu?'WFB2':'Zhu UPS')+tr(' with equipment: ',' avec équipement : ')+fmt(calculate(raw,!zhu).points+cost)+' pts';
  byId('total').textContent=fmt(points+cost)+' pts';
 }
 function clearGear(){
