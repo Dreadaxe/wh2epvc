@@ -108,20 +108,26 @@ th:first-child{text-align:left}
 .heroTable tbody th{position:sticky;left:0;background:#eee7d3}
 #heroes .fine{font-size:14px;color:#48524e}
 #heroSummary{margin-bottom:5px}#heroLinks{gap:16px}
-#heroAudit .scores,.hissues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}
+#wizAudit .scores,#heroAudit .scores,.hissues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}
 .scores div{background:#fffcf3;padding:12px;border-top:3px solid #b38a47}
 .scores b{display:block;color:#193c37;font: bold 26px Georgia,serif}
 .hissues button{text-align:left;font-size:15px}
 #heroAudit h3{margin:12px auto 8px 0}
 #heroManual{width:120px;display:inline-block;margin-left:10px}
+#wizFit{background:#fffcf3;padding:14px;border-left:4px solid #b38a47;margin:14px 0}
+#wizFit p{margin:4px 0 8px}#wizResult,#wizJump{margin-bottom:10px}
+#wizLinks{gap:14px}#wizInput{display:inline-block;width:110px}
+#wizards .fine{font-size:14px;color:#48524e}
+#wizAudit .hissues{margin-top:12px}
+.tabs a{padding:9px 7px}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.9</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
-<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
+<small>OLDHAMMER / WFB 2 + 3 · v0.10</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
 <section id="stats" aria-label="Characteristics and point adjustments"></section>
@@ -169,6 +175,28 @@ th:first-child{text-align:left}
 </section>
 <div id="passages"></div>
 </section>
+<section id="wizards" hidden>
+<h2 data-fr="WFB3 · Coût des sorciers">WFB3 · Wizard costs</h2>
+<p data-fr="Au prix du personnage s’ajoute un supplément de magie. Les niveaux 5 et 10 coûtent chacun 30 points de plus, puis les suppléments passent à 75, 135 et 210 points.">Add the magic surcharge to the character cost. Levels 5 and 10 each add 30 points, followed by 75, 135 and 210 points.</p>
+<div class="filters">
+<select id="wizPick" aria-label="Wizard / Sorcier"></select>
+<select id="wizMode" aria-label="Base / Base"><option value="base" data-fr="Base du bestiaire">Bestiary base</option><option value="table" data-fr="Base du tableau V3">V3 table base</option><option value="infer" data-fr="Hypothèse déduite">Inferred base</option><option value="manual" data-fr="Base personnelle">Custom base</option></select>
+<select id="wizCandidate" hidden aria-label="Inferred bases / Bases déduites"></select><label id="wizLabel" hidden><span data-fr="Base en points">Base points</span> <input type="number" step="any" min="0" required id="wizInput" value="5"></label>
+</div>
+<p id="wizNote"></p>
+<div class="result" id="wizResult"></div>
+<div class="scroll"><table class="heroTable"><thead><tr><th data-fr="Niveau">Level</th><th data-fr="Magie">Magic</th><th data-fr="Personnage">Character</th><th data-fr="Supplément">Surcharge</th><th data-fr="Calculé">Formula</th><th data-fr="Publié">Published</th><th data-fr="Écart">Gap</th><th data-fr="Héros publié + magie">Published hero + magic</th><th>Zhu UPS 2E</th></tr></thead><tbody id="wizPrices"></tbody></table></div>
+<p class="fine" data-fr="Écart = sorcier publié − calculé. La colonne Héros utilise le prix publié de même espèce et de même niveau, indépendamment de la base sélectionnée. Zhu estime le profil seul, sans magie ni bonus à l’unité.">Gap = published wizard minus formula. The hero column uses the published price for the same species and level regardless of the chosen base. Zhu estimates stats alone, without magic or unit bonuses.</p>
+<div id="wizFit"></div>
+<div class="filters" id="wizLinks"></div>
+<details><summary data-fr="Caractéristiques et progressions du sorcier">Wizard stats and advances</summary>
+<div class="scroll"><table id="wizStats" class="heroTable"></table></div><p id="wizDiff"></p>
+</details>
+<h2 data-fr="Vérification des 119 profils">Checking all 119 profiles</h2>
+<div id="wizAudit"></div>
+<p class="fine" data-fr="Les 104 prix testables incluent les sorciers du Chaos, qui suivent le barème humain. Les 15 profils de Fimirs, Liches et Vampires sans base certaine restent hors du calcul global. Les hypothèses ne changent aucun prix publié.">The 104 testable prices include Chaos Sorcerers, who follow human pricing. The 15 Fimir, Liche and Vampire entries without a definite base are excluded from the overall test. Hypotheses never replace published prices.</p>
+<p class="fine" data-fr="Transcription WFB3 · révision ece153e. Les divergences restent à vérifier sur l’imprimé.">WFB3 transcription · revision ece153e. Discrepancies still need checking against the printed pages.</p>
+</section>
 <section id="heroes" hidden>
 <h2 data-fr="WFB3 · Progression des héros">WFB3 · Hero progression</h2>
 <p data-fr="Coût = base + niveau × min(base, 10). Dès 10 points, arrondir le résultat à l’entier supérieur. Le plafond de 10 s’applique au coût de chaque progression.">Cost = base + level × min(base, 10). Round totals of 10 or more up to the next integer. The cap of 10 applies to the cost per advance.</p>
@@ -188,7 +216,7 @@ th:first-child{text-align:left}
 <p data-fr="Chaque ligne donne les bonus cumulés depuis le profil de base. Le niveau indique leur somme avant plafonnement des caractéristiques.">Each row shows cumulative bonuses over the base profile. The level is their sum before stat caps.</p>
 <div class="scroll"><table class="heroTable" id="advanceGrid"></table></div></details>
 <p class="fine" data-fr="La première valeur est plafonnée à 10. Dans 10+3, le +3 s’applique à l’unité commandée. Les valeurs en orange diffèrent de la progression standard.">The first value is capped at 10. In 10+3, the +3 applies to the led unit. Amber cells differ from standard advances.</p>
-<div id="heroLinks" class="filters"></div>
+<button id="wizJump" hidden data-fr="Comparer les sorciers">Compare wizards</button><div id="heroLinks" class="filters"></div>
 <h2 data-fr="Vérification sur toutes les espèces">Check across all species</h2>
 <p data-fr="23 séries complètes et 115 prix testables. Les cinq héros morts-vivants sont consultables à part, faute de profil ordinaire de référence. Les sorciers sont exclus.">23 complete series and 115 testable prices. The five Undead Heroes are shown separately because no ordinary base is listed. Wizards are excluded.</p>
 <div id="heroAudit"></div>
@@ -1163,6 +1191,7 @@ function heroOverview(){
  }
 }
 function drawHeroes(){
+ byId('wizJump').hidden=!wizardSeries.some(g=>g.name===hpick.value);
  const g=heroSeries.find(x=>x.name===hpick.value);
  if(!g)return;
  const manual=hsource.value==='manual';
@@ -1227,9 +1256,128 @@ byId('heroJump').onclick=()=>{
  showHeroes();hpick.value=v.value;hsource.value='table';location.hash='heroes';
 };
 
+const wizardSeries=[{"name":"Beastman","ch":1,"start":52,"end":56,"stats":["4","4","3","3","4","2","3","1","7","6","7","6"],"base":10,"table":10,"line":52,"rs":[["5 Wizard","4","5","3","4","4","2","3","1","7","7+1","8+1","7+1","90"],["10 Wizard","4","5","3","4","4","3","4","1","8+1","8+2","8+1","8+2","140"],["15 Wizard","4","6","3","4","5","3","4","1","9+2","8+2","9+2","8+2","235"],["20 Wizard","4","6","4","4","5","5","5","1","9+2","9+3","9+2","9+3","345"],["25 Wizard","4","7","5","4","5","5","6","1","10+3","9+3","10+3","9+3","470"]]},{"name":"Centaur","ch":1,"start":92,"end":96,"stats":["8","3","4","4","3","2","3","2","7","7","7","7"],"base":30,"table":30,"line":53,"rs":[["5 Wizard","8","4","4","5","3","2","3","2","7","8+1","8+1","8+1","110"],["10 Wizard","8","4","4","5","3","3","4","2","8+1","9+2","8+1","9+2","160"],["15 Wizard","8","5","4","5","4","4","4","2","9+2","9+2","9+2","9+2","255"],["20 Wizard","8","5","5","5","4","5","5","2","9+2","10+3","9+2","10+3","365"],["25 Wizard","8","6","6","5","4","5","6","2","10+3","10+3","10+3","10+3","490"]]},{"name":"Coatl","ch":1,"start":125,"end":129,"stats":["2","5","0","3","5","3","6","3","8","7","7","7"],"base":35,"table":35,"line":54,"rs":[["5 Wizard","2","6","0","4","5","3","6","3","8","8+1","8+1","8+1","115"],["10 Wizard","2","6","0","4","5","4","7","3","9+1","9+2","8+1","9+2","165"],["15 Wizard","2","7","0","4","6","5","7","3","10+2","9+2","9+2","9+2","210"],["20 Wizard","2","7","0","4","6","6","8","3","10+2","10+3","9+2","10+3","370"],["25 Wizard","2","8","0","4","6","6","9","3","10+3","10+3","10+3","10+3","495"]]},{"name":"Dwarf","ch":1,"start":183,"end":187,"stats":["3","4","3","3","4","1","2","1","9","7","9","9"],"base":8,"table":8,"line":55,"rs":[["5 Wizard","3","5","3","4","4","1","2","1","9","8+1","10+1","10+1","78"],["10 Wizard","3","5","3","4","4","2","3","1","10+1","9+2","10+1","10+2","118"],["15 Wizard","3","6","3","4","5","3","3","1","10+2","9+2","10+2","10+2","203"],["20 Wizard","3","6","4","4","5","4","4","1","10+2","10+3","10+2","10+2","303"],["25 Wizard","3","7","5","4","5","4","5","1","10+3","10+3","10+3","10+3","418"]]},{"name":"Elf/Dark Elf","ch":1,"start":289,"end":293,"stats":["5","4","4","3","3","1","6","1","8","9","9","8"],"base":8,"table":8,"line":58,"rs":[["5 Wizard","5","5","4","4","3","1","6","1","8","10+1","10+1","9+1","78"],["10 Wizard","5","5","4","4","3","2","7","1","9+1","10+2","10+1","10+2","118"],["15 Wizard","5","6","4","4","4","3","7","1","10+2","10+2","10+2","10+2","203"],["20 Wizard","5","6","5","4","4","4","8","1","10+2","10+3","10+2","10+3","303"],["25 Wizard","5","7","6","4","4","4","9","1","10+3","10+3","10+3","10+3","418"]]},{"name":"Fimir","ch":1,"start":400,"end":404,"rs":[["5 Dirach","4","4","1","5","3","2","2","1","6","6+1","7+1","7+1","75"],["10 Dirach","4","4","1","5","3","3","3","1","7+1","7+2","7+1","8+2","113"],["15 Meargh","4","5","1","5","4","4","3","1","8+2","7+2","8+2","8+2","195"],["20 Meargh","4","5","2","5","4","5","4","1","8+2","8+3","8+2","9+3","293"],["25 Meargh","4","6","3","5","4","5","5","1","9+3","8+3","9+3","9+3","405"]]},{"name":"Gnome","ch":1,"start":440,"end":444,"stats":["4","4","3","3","2","1","3","1","8","7","7","8"],"base":5,"table":5,"line":61,"rs":[["5 Wizard","4","5","3","4","2","1","3","1","8","8+1","8+1","9+1","60"],["10 Wizard","4","5","3","4","2","2","4","1","9+1","9+2","8+1","10+2","85"],["15 Wizard","4","6","3","4","3","3","4","1","10+2","9+2","9+2","10+2","155"],["20 Wizard","4","6","4","4","3","4","5","1","10+2","10+3","9+2","10+3","240"],["25 Wizard","4","7","5","4","3","4","6","1","10+3","10+3","10+3","10+3","340"]]},{"name":"Goblin","ch":1,"start":484,"end":488,"stats":["4","2","3","3","3","1","2","1","5","5","5","5"],"base":2.5,"table":2.5,"line":62,"rs":[["5 Wizard","4","3","3","4","3","1","2","1","5","6+1","6+1","6+1","45"],["10 Wizard","4","3","3","4","3","2","3","1","6+1","7+2","6+1","7+2","58"],["15 Wizard","4","4","3","4","4","3","3","1","7+2","7+2","7+2","7+2","115"],["20 Wizard","4","4","4","4","4","4","4","1","7+2","8+3","7+2","8+3","188"],["25 Wizard","4","5","5","4","4","4","5","1","8+3","8+3","8+3","8+3","275"]]},{"name":"Halfling","ch":1,"start":536,"end":540,"stats":["3","2","4","2","2","1","5","1","6","7","6","8"],"base":3.5,"table":3.5,"line":63,"rs":[["5 Wizard","3","3","4","3","2","1","5","1","6","8+1","7+1","9+1","51"],["10 Wizard","3","3","4","3","2","2","6","1","7+1","9+2","7+1","10+2","69"],["15 Wizard","3","4","4","3","3","3","6","1","8+2","9+2","8+2","10+2","131"],["20 Wizard","3","4","5","3","3","4","7","1","8+2","10+3","8+2","10+3","209"],["25 Wizard","3","5","6","3","3","4","8","1","9+3","10+3","9+3","10+3","301"]]},{"name":"Half-orc","ch":1,"start":572,"end":576,"stats":["4","3","3","3","3","1","3","1","7","6","7","7"],"base":5,"table":5,"line":64,"rs":[["5 Wizard","4","4","3","4","3","1","3","1","7","7+1","8+1","8+1","60"],["10 Wizard","4","4","3","4","3","2","4","1","8+1","8+2","8+1","9+2","85"],["15 Wizard","4","5","3","4","4","3","4","1","9+2","8+2","9+2","9+2","155"],["20 Wizard","4","5","4","4","4","4","5","1","9+2","9+3","9+2","10+3","240"],["25 Wizard","4","6","5","4","4","4","6","1","10+3","9+3","10+3","10+3","340"]]},{"name":"Hobgoblin","ch":1,"start":616,"end":620,"stats":["4","3","2","3","4","1","3","1","7","6","6","6"],"base":5,"table":5,"line":65,"rs":[["5 Wizard","4","4","2","4","4","1","3","1","7","7+1","7+1","7+1","60"],["10 Wizard","4","4","2","4","4","2","4","1","8+1","8+2","7+1","8+2","85"],["15 Wizard","4","5","2","4","5","3","4","1","9+2","8+2","8+2","8+2","155"],["20 Wizard","4","5","3","4","5","4","5","1","9+2","9+3","8+2","9+3","240"],["25 Wizard","4","6","4","4","5","4","6","1","10+3","9+3","9+3","9+3","340"]]},{"name":"Human","ch":1,"start":654,"end":658,"stats":["4","3","3","3","3","1","3","1","7","7","7","7"],"base":5,"table":5,"line":66,"rs":[["5 Wizard","4","4","3","4","3","1","3","1","7","8+1","8+1","8+1","60"],["10 Wizard","4","4","3","4","3","2","4","1","8+1","9+2","8+1","9+2","85"],["15 Wizard","4","5","3","4","4","3","4","1","9+2","9+2","9+2","9+2","155"],["20 Wizard","4","5","4","4","4","4","5","1","9+2","10+3","9+2","10+3","240"],["25 Wizard","4","6","5","4","4","4","6","1","10+3","10+3","10+3","10+3","340"]]},{"name":"Were","ch":1,"start":761,"end":773,"stats":["4","4","3","4","4","1","4","1","8","6","8","8"],"base":15,"table":15,"line":67,"rs":[["5 Wiz Wolf-man","4","5","4","5","4","1","5","2","8","6","8","8","95"],["10 Wiz Wolf-man","4","6","4","5","5","2","5","3","9+1","6","8","8","145"],["15 Wiz Wolf-man","4","6","4","5","5","3","6","3","10+2","6","9+1","9+1","230"],["20 Wiz Wolf-man","4","7","4","5","5","4","7","4","10+3","6","9+1","9+1","350"],["25 Wiz Wolf-man","4","7","5","5","5","4","7","4","10+3","8+2","10+2","10+2","475"]]},{"name":"Chaos Sorcerer","ch":1,"start":884,"end":888,"stats":["4","3","3","3","3","1","3","1","7","7","7","7"],"base":5,"table":5,"line":66,"rs":[["5 Init","4","4","3","4","3","1","3","1","7","8+1","8+1","8+1","60"],["10 Sorc","4","4","3","4","3","2","4","1","8+1","9+2","8+1","9+2","85"],["15 Sorc","4","5","3","4","4","3","4","1","9+2","9+2","9+2","9+2","155"],["20 Sorc","4","5","4","4","4","4","5","1","9+2","10+3","9+2","10+3","240"],["25 Sorc","4","6","5","4","4","4","6","1","10+3","10+3","10+3","10+3","340"]]},{"name":"Lizardman","ch":1,"start":950,"end":954,"stats":["4","3","3","3","4","2","1","1","9","5","9","9"],"base":20,"table":20,"line":71,"rs":[["5 Wizard","4","4","3","4","4","2","1","1","9","6+1","10+1","10+","100"],["10 Wizard","4","4","3","4","4","3","2","1","10+1","7+2","10+1","10+2","150"],["15 Wizard","4","5","3","4","5","4","2","1","10+2","7+2","10+2","10+2","245"],["20 Wizard","4","5","4","4","5","5","3","1","10+3","8+2","10+3","10+2","355"],["25 Wizard","4","6","5","4","5","5","4","1","10+3","8+3","10+3","10+3","480"]]},{"name":"Orc","ch":1,"start":992,"end":996,"stats":["4","3","3","3","4","1","2","1","7","5","7","7"],"base":5.5,"table":5.5,"line":72,"rs":[["5 Wizard","4","4","3","4","4","1","2","1","7","6+1","8+1","8+1","63"],["10 Wizard","4","4","3","4","4","2","3","1","8+1","7+2","8+1","9+2","91"],["15 Wizard","4","5","3","4","5","3","3","1","9+2","7+2","9+2","9+2","163"],["20 Wizard","4","5","4","4","5","4","4","1","9+2","8+3","9+2","10+3","251"],["25 Wizard","4","6","5","4","5","4","5","1","10+3","8+3","10+3","10+3","353"]]},{"name":"Pygmy","ch":1,"start":1028,"end":1032,"stats":["4","3","3","2","2","1","3","1","7","7","7","7"],"base":3,"table":3,"line":73,"rs":[["5 Wizard","4","4","3","3","2","1","3","1","7","8+1","8+1","8+1","48"],["10 Wizard","4","4","3","3","2","2","4","1","8+1","9+2","8+1","9+2","63"],["15 Wizard","4","5","3","3","3","3","4","1","9+2","9+2","9+2","9+2","123"],["20 Wizard","4","5","4","3","3","4","5","1","9+2","10+3","9+2","10+3","198"],["25 Wizard","4","6","5","3","3","4","6","1","10+3","10+3","10+3","10+3","288"]]},{"name":"Skaven","ch":1,"start":1070,"end":1074,"stats":["5","3","3","3","3","1","4","1","6","6","5","7"],"base":4.5,"table":4.5,"line":74,"rs":[["5 Wizard","5","4","3","4","3","1","4","1","6","7+1","6+1","8+1","58"],["10 Wizard","5","4","3","4","3","2","5","1","7+1","8+2","6+1","9+2","80"],["15 Wizard","5","5","3","4","4","3","5","1","8+2","8+2","7+2","9+2","147"],["20 Wizard","5","5","4","4","4","4","6","1","8+2","9+3","7+2","10+3","230"],["25 Wizard","5","6","5","4","4","4","7","1","9+3","9+3","8+3","10+3","327"]]},{"name":"Slann","ch":1,"start":1125,"end":1129,"stats":["4","3","2","3","4","1","3","1","8","7","9","9"],"base":7,"table":7,"line":75,"rs":[["5 Wizard","4","4","2","4","4","1","3","1","8","8+1","10+1","10+1","72"],["10 Wizard","4","4","2","4","4","2","4","1","9+1","9+2","10+1","10+2","107"],["15 Wizard","4","5","2","4","5","3","4","1","10+2","9+2","10+2","10+2","187"],["20 Wizard","4","5","3","4","5","4","5","1","10+2","10+3","10+2","10+3","282"],["25 Wizard","4","6","4","4","5","4","6","1","10+3","10+3","10+3","10+3","392"]]},{"name":"Zoat","ch":1,"start":1202,"end":1206,"stats":["7","5","3","4","5","3","5","2","10","9","9","9"],"base":50,"table":50,"line":78,"rs":[["5 Wizard","7","6","3","5","5","3","5","2","10","10+1","10+1","10+1","130"],["10 Wizard","7","6","3","5","5","4","6","2","10+1","10+2","10+1","10+2","180"],["15 Wizard","7","7","3","5","6","5","6","2","10+2","10+2","10+2","10+2","275"],["20 Wizard","7","7","4","5","6","6","7","2","10+2","10+3","10+2","10+3","335"],["25 Wizard","7","8","5","5","6","6","8","2","10+3","10+3","10+3","10+3","510"]]},{"name":"Ogre","ch":2,"start":202,"end":202,"stats":["6","3","2","4","5","3","3","2","7","4","5","7"],"base":38,"table":40,"line":86,"rs":[["5 Wizard","6","4","2","5","5","3","3","2","5","5+1","6+1","8+1","118"]]},{"name":"Treeman","ch":2,"start":243,"end":247,"stats":["6","8","3","6","7","6","2","4","9","9","9","9"],"base":280,"table":280,"line":87,"rs":[["5 Wizard","6","9","3","7","7","6","2","4","9","10+1","10+1","10+","360"],["10 Wizard","6","9","3","7","7","7","3","4","10+1","10+2","10+1","10+2","410"],["15 Wizard","6","10","3","7","8","8","3","4","10+2","10+2","10+2","10+","505"],["20 Wizard","6","10","4","7","8","9","4","4","10+2","10+3","10+2","10+3","615"],["25 Wizard","6","10","5","7","8","9","5","4","10+3","10+3","10+3","10+3","740"]]},{"name":"Gorgon","ch":4,"start":222,"end":224,"stats":["4","2","3","3","3","3","5","1","9","9","9","9"],"base":110,"table":110,"line":158,"rs":[["5 Wizard","4","3","3","4","3","3","5","1","9","10+1","10+1","10+","190"],["10 Wizard","4","3","3","4","3","4","6","1","10+1","10+2","10+1","10+2","210"],["15 Wizard","4","4","3","4","4","5","6","1","10+2","10+2","10+2","10+2","295"]]},{"name":"Liche","ch":5,"start":118,"end":122,"rs":[["5 Liche","4","3","2","4","3","1","2","1","7+3","8+1","8+3","8+1","90"],["10 Liche","4","3","2","4","3","2","3","1","8+3","9+2","8+3","9+2","140"],["15 Liche","4","4","2","4","4","3","3","1","9+3","9+2","9+3","9+2","235"],["20 Liche","4","4","3","4","4","4","4","1","9+3","10+3","9+3","10+3","345"],["25 Liche","4","5","4","4","4","4","5","1","10+3","10+3","10+3","10+3","460"]]},{"name":"Vampire","ch":5,"start":280,"end":284,"rs":[["5 Vampire","4","6","6","6","6","4","6","4","7","8","8","8","330"],["10 Vampire","4","6","6","6","6","5","7","4","8","9","8","9","380"],["15 Vampire","4","7","6","6","7","6","7","4","9","9","9","9","475"],["20 Vampire","4","7","7","6","7","7","8","4","9","10","9","10","585"],["25 Vampire","4","8","8","6","7","7","9","4","10","10","10","10","690"]]}];
+const magicCosts=[[5,1,30],[10,1,30],[15,2,75],[20,3,135],[25,4,210]],magicAdvances=[[0,1,0,1,0,0,0,0,0,1,1,1],[0,1,0,1,0,1,1,0,1,2,1,2],[0,2,0,1,1,2,1,0,2,2,2,2],[0,2,1,1,1,3,2,0,2,3,2,3],[0,3,2,1,1,3,3,0,3,3,3,3]];
+const wpick=byId('wizPick'),wmode=byId('wizMode'),winput=byId('wizInput');
+function magicPrice(b,i){
+ const cost=heroCost(b,magicCosts[i][0]);
+ return cost==null?null:cost+magicCosts[i][2];
+}
+function wizardPair(g,i){
+ const hero=heroSeries.find(h=>h.name===g.name);
+ return hero?Number(hero.heroes[i][12])+magicCosts[i][2]:null;
+}
+// Try every positive half-point base up to the largest recorded total.
+function inferWizard(g){
+ let best=0,bases=[];
+ const max=Math.max(...g.rs.map(r=>+r[13]));
+ for(let b=.5;b<=max;b+=.5){
+  const hits=g.rs.filter((r,i)=>magicPrice(b,i)===+r[13]).length;
+  if(hits>best){best=hits;bases=[b]}
+  else if(hits===best&&hits)bases.push(b);
+ }
+ return {best,bases,unique:bases.length===1?bases[0]:null};
+}
+const wizardFits=wizardSeries.map(inferWizard);
+function wizardAudit(key){
+ return wizardSeries.flatMap(g=>g.rs.map((r,i)=>{
+  const price=+r[13],calc=key==='pair'?wizardPair(g,i):magicPrice(g[key],i);
+  return {g,i,price,calc};
+ })).filter(a=>a.calc!=null);
+}
+function wizardOverview(){
+ const out=byId('wizAudit');out.replaceChildren();
+ const boxes=el(out,'div');boxes.className='scores';
+ for(const [key,title] of [['base',tr('Bestiary base','Base du bestiaire')],['table',tr('Table base','Base du tableau')],['pair',tr('Published hero + magic','Héros publié + magie')]]){
+  const rows=wizardAudit(key),bad=rows.filter(a=>a.price!==a.calc);
+  const box=el(boxes,'div');el(box,'b',(rows.length-bad.length)+' / '+rows.length);el(box,'span',title);
+  const d=el(out,'details');d.open=key==='pair';
+  el(d,'summary',title+' · '+bad.length+tr(' discrepancies',' divergences'));
+  const grid=el(d,'div');grid.className='hissues';
+  for(const {g,i,price,calc} of bad){
+   el(grid,'button',g.name+' · '+heroLevel(i)+' · '+pts(price)+' ≠ '+pts(calc)).onclick=()=>{
+    wpick.value=g.name;wmode.value=key==='pair'?'base':key;drawWizard();wpick.focus();wpick.scrollIntoView({block:'center'});
+   };
+  }
+ }
+}
+function drawWizard(){
+ const g=wizardSeries.find(g=>g.name===wpick.value);if(!g)return;
+ const fit=wizardFits[wizardSeries.indexOf(g)],mode=wmode.value;
+ const options=byId('wizCandidate'),old=options.value;
+ options.hidden=mode!=='infer'||fit.bases.length<2;
+ options.replaceChildren();
+ for(const n of fit.bases)option(options,String(n),pts(n));
+ options.value=fit.bases.includes(Number(old))?old:String(fit.bases.includes(g.base)?g.base:fit.bases.at(-1));
+ byId('wizLabel').hidden=mode!=='manual';
+ const base=mode==='manual'?(winput.validity.valid?winput.valueAsNumber:null):mode==='infer'?Number(options.value):g[mode];
+ const note=byId('wizNote'),sum=byId('wizResult'),rows=byId('wizPrices'),grid=byId('wizStats'),links=byId('wizLinks'),panel=byId('wizFit');
+ for(const elmt of [note,sum,rows,grid,links,panel])elmt.replaceChildren();
+ note.textContent=g.stats?tr('Table ','Tableau ')+pts(g.table)+tr(' · Bestiary ',' · Bestiaire ')+pts(g.base):tr('No confirmed ordinary base. Try an inferred or custom price.','Aucune base ordinaire confirmée. Essaie une hypothèse déduite ou une base personnelle.');
+ const notesByName={
+  Ogre:['All five heroes match 40. Only the level 5 wizard is listed. Its 118 points match 38 + 50 + 30. The reason is unknown.','Les cinq héros concordent avec 40. Seul le sorcier de niveau 5 est listé. Ses 118 points correspondent à 38 + 50 + 30. La raison reste inconnue.'],
+  Fimir:['Dirach at levels 5–10, Meargh at 15–25. The Fimm warrior is a different caste.','Dirach aux niveaux 5 et 10, Meargh de 15 à 25. Le guerrier Fimm appartient à une autre caste.'],
+  Liche:['The 90 points listed are for level 5. Ld and Cl unit bonuses are explicitly exceptional.','Les 90 points correspondent au niveau 5. Les bonus de Cd et de Cl à l’unité sont explicitement dérogatoires.'],
+  Vampire:['330 points is the level 5 price. The source lists Cl before Int.','330 points est le prix du niveau 5. La source place Cl avant Int.'],
+  Were:['Wolf-man form only. The profile follows a distinct progression.','Forme de loup-garou uniquement. Sa progression est particulière.'],
+  'Chaos Sorcerer':['Human basis, without Chaos armour.','Base humaine, sans armure du Chaos.'],
+  Skaven:['At level 5 the hero and wizard are both one point above the formula. Their difference is exactly 30.','Au niveau 5, le héros et le sorcier dépassent chacun la formule d’un point. Leur différence est exactement de 30.']
+ };
+ if(notesByName[g.name])el(note,'span',' · '+tr(...notesByName[g.name]));
+ const head=el(el(grid,'thead'),'tr');el(head,'th',tr('Level','Niveau'));
+ for(const stat of stats)el(head,'th',stat[french()?1:0]);
+ const body=el(grid,'tbody'),diff=[];
+ if(g.stats){const r=el(body,'tr');el(r,'th',tr('Base','Base'));g.stats.forEach(x=>el(r,'td',x))}
+ let hits=0;
+ g.rs.forEach((r,i)=>{
+  const [lv,magic,fee]=magicCosts[i],price=+r[13],pair=wizardPair(g,i),calc=magicPrice(base,i);
+  const line=el(rows,'tr');el(line,'th',g.name==='Fimir'?r[0]:lv);el(line,'td',magic);
+  el(line,'td',pts(heroCost(base,lv)));el(line,'td',signedCost(fee));el(line,'td',pts(calc));el(line,'td',pts(price));
+  const gap=el(line,'td',calc==null?'—':signedCost(price-calc));
+  if(calc===price)hits++;else if(calc!=null)gap.className='mismatch';
+  const hc=el(line,'td',pts(pair));if(pair!=null&&price!==pair)hc.className='mismatch';
+  const sv=r.slice(1,13);
+  if(g.name==='Vampire')[sv[9],sv[10]]=[sv[10],sv[9]];
+  const profile=sv.map(x=>parseInt(x,10));
+  el(line,'td',profile.every(Number.isFinite)?pts(zhuScore(rawValue(profile)).points):'—');
+  const sr=el(body,'tr');el(sr,'th',lv);
+  sv.forEach((x,j)=>{
+   const cell=el(sr,'td',x);
+   if(!g.stats||g.name==='Were')return;
+   const bonus=magicAdvances[i][j],wanted=String(Math.min(10,+g.stats[j]+bonus))+(j>=8&&bonus?'+'+bonus:'');
+   if(x!==wanted){
+    cell.className='mismatch';diff.push(lv+' · '+stats[j][french()?1:0]+' '+x+' ≠ '+wanted);
+   }
+  });
+ });
+ byId('wizDiff').textContent=!g.stats||g.name==='Were'?tr('Standard comparison unavailable.','Comparaison standard indisponible.'):diff.length?tr('Transcribed ≠ standard · ','Transcription ≠ standard · ')+diff.join(' / '):tr('Profiles match standard advances.','Profils conformes aux progressions standard.');
+ el(sum,'span',Number.isFinite(base)?pts(base)+' + '+tr('level','niveau')+' × '+fmt(Math.min(base,10))+tr(' + magic',' + magie'):tr('Base required','Base à renseigner'));
+ el(sum,'b',Number.isFinite(base)?hits+'/'+g.rs.length+tr(' matching prices',' prix concordants'):'—');
+ el(panel,'b',tr('Inferred base · ','Base déduite · ')+fit.bases.map(pts).join(' / ')+' · '+fit.best+'/'+g.rs.length);
+ el(panel,'p',tr('Positive bases in half-point steps, ranked by exact matches after rounding. Ties are retained. The test only uses the listed wizard prices.','Bases positives testées par pas de 0,5 point. Seuls les prix des sorciers sont utilisés. Les hypothèses à égalité après arrondi sont conservées.'));
+ if(mode!=='infer')el(panel,'button',fit.unique==null?tr('Compare candidates','Comparer les hypothèses'):tr('Test this base','Tester cette base')).onclick=()=>{wmode.value='infer';drawWizard()};
+ const hero=heroSeries.find(h=>h.name===g.name);
+ if(hero)el(links,'button',tr('Compare heroes','Comparer les héros')).onclick=()=>{showHeroes();hpick.value=g.name;hsource.value=mode==='base'?'base':'table';location.hash='heroes'};
+ heroLink(links,g.name,chapters[g.ch],g.name==='Chaos Sorcerer'?876:g.name==='Vampire'?278:g.name==='Fimir'?393:g.name==='Ogre'?196:g.start,g.name==='Liche'?124:g.end);
+ if(g.stats&&g.name!=='Chaos Sorcerer')heroLink(links,tr('Bestiary base','Base du bestiaire'),chapters[g.ch],hero?.line||g.start-1);
+ if(g.line)heroLink(links,tr('Table','Tableau'),chapters[0],g.line);
+ heroLink(links,tr('Magic','Magie'),'magic-rules',44,68);
+ heroLink(links,tr('Character cost','Coût du personnage'),'character-models',63,71);
+}
+function showWizards(){
+ const name=wpick.value||'Ogre';
+ wpick.replaceChildren();
+ for(const g of [...wizardSeries].sort((a,b)=>a.name.localeCompare(b.name)))option(wpick,g.name,g.name);
+ wpick.value=name;
+ if(!wmode.value)wmode.value='base';
+ drawWizard();wizardOverview();
+}
+byId('wizCandidate').onchange=wpick.onchange=wmode.onchange=winput.oninput=drawWizard;
+byId('wizJump').onclick=()=>{showWizards();wpick.value=hpick.value;wmode.value=hsource.value==='table'?'table':'base';location.hash='wizards'};
+
 function showPage(){
- const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes'})[location.hash]||'calc';
- for(const key of ['calc','bench','wfb3','rules','values','heroes']){
+ const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards'})[location.hash]||'calc';
+ for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards']){
   byId(key).hidden=key!==id;
   document.querySelector('.tabs a[href="#'+(key==='calc'?'calculator':key==='bench'?'benchmark':key)+'"]')?.setAttribute('aria-current',key===id?'page':'false');
  }
@@ -1239,6 +1387,7 @@ function showPage(){
  if(id==='rules')showRules();
  if(id==='values')showCosts();
  if(id==='heroes')showHeroes();
+ if(id==='wizards')showWizards();
 }
 function el(parent,tag,value){
  const node=document.createElement(tag);
