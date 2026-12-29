@@ -78,19 +78,26 @@ th:first-child{text-align:left}
 #syncStatus:disabled{color:#31564e;cursor:default}
 #syncStatus{font-size:14px}
 @media(max-width:640px){.info>*{max-width:calc(94vw - 22px)}#book th:first-child{width:140px}#book th:nth-child(5){width:auto}}
+[hidden]{display:none!important}.tabs{flex-wrap:wrap;gap:4px}.tabs a{padding:9px}
+#effects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:5px}
+#effects label{display:flex;align-items:center;gap:6px;padding:8px;background:#fffcf3;cursor:pointer}
+#effects b{font-size:14px;white-space:nowrap}
+.original{white-space:pre-wrap;overflow-wrap:anywhere;background:#fffcf3;padding:12px}
+#vstats{gap:4px;font-weight:bold}#wfb3 table{width:100%}#wfb3 td{white-space:nowrap}
+#validation{border-left:4px solid #883728;padding:8px 12px;background:#fffcf3}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.5</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
-<div class="tabs"><a id="goCalc" href="#calculator" data-fr="Calculateur">Calculator</a><a id="goBench" href="#benchmark">Benchmark</a></div>
-<section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
+<small>OLDHAMMER / WFB 2 + 3 · v0.6</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a id="goBench" href="#benchmark">Benchmark</a></div>
+<section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
 <section id="stats" aria-label="Characteristics and point adjustments"></section>
 <div class="result" aria-live="polite"><div><div id="formula"></div><div id="compare"></div></div><strong id="total"></strong></div>
-<section id="panel">
+<button id="transfer" data-fr="Essayer ces caractéristiques en WFB3">Try these stats in WFB3</button><section id="panel">
 <div><span data-fr="Estimation personnalisée sans équipement">Custom estimate without equipment</span> · <b id="customPts"></b></div>
 <details><summary data-fr="Réglages personnalisés">Custom settings</summary>
 <p data-fr="Modifie la base humaine, les coûts par point et le multiplicateur fixe. Le facteur fixe remplace celui de Zhu.">Adjust the human base, cost per stat point and fixed multiplier. The fixed multiplier replaces Zhu’s factor.</p>
@@ -105,16 +112,40 @@ th:first-child{text-align:left}
 <p data-fr="Une arme de base est comprise. Ces suppléments du calculateur WFB2 sont ajoutés après multiplication dans les deux modes.">One hand weapon is included. Both modes add WFB2 equipment costs after applying the multiplier.</p>
 <button id="clear" data-fr="Retirer l’équipement">Clear equipment</button><div id="items"></div></details>
 </section>
+<section id="wfb3" hidden>
+<h2 data-fr="WFB3 · Estimation expérimentale">WFB3 · Experimental estimate</h2>
+<p data-fr="Les prix du bestiaire servent à estimer le coût d’un profil. Les écarts associés aux règles ne constituent pas des tarifs officiels.">Bestiary prices inform the profile estimate. Rule associations are experimental, not official prices.</p>
+<div class="filters"><select id="v3pick" aria-label="Profile / Profil"></select><button id="restore" data-fr="Rétablir le profil">Reset profile</button></div>
+<div class="line" id="vstats"></div>
+<p id="published"></p>
+<div class="result" aria-live="polite"><div><b>WFB3 · <span data-fr="Estimation">Estimate</span></b><div id="vz"></div></div><strong id="vtotal"></strong></div>
+<p id="vbase"></p>
+<small data-fr="Zhu UPS 2E — Blog 2012 · errata Spreadsheet v001 · profil seul">Zhu UPS 2E — Blog 2012 · errata Spreadsheet v001 · stats only</small>
+<h2 data-fr="Effet estimé des règles">Estimated rule effects</h2>
+<p data-fr="Chaque ligne compare avec et sans cette famille de règles, toutes les autres cases restant identiques. Les écarts ne s’additionnent pas. n indique le nombre de profils concernés.">Each row compares this rule family on and off with other selections fixed. Differences do not add up. n counts affected training profiles.</p>
+<div id="effects"></div>
+<p id="validation"></p>
+<details><summary data-fr="Méthode et vérification profil par profil">Method and profile checks</summary>
+<p data-fr="Régression ridge (λ = 2) sur le logarithme du coût du bestiaire, avec les 12 caractéristiques standardisées et 7 indicateurs binaires. Les variantes et conditions sont regroupées. Le modèle ignore les autres règles et les suppléments facultatifs. Des effets confondus peuvent même inverser le signe attendu.">Ridge regression (λ = 2) on log bestiary prices with 12 standardised stats and 7 binary flags. Variants and conditions are pooled. Other rules and optional upgrades are omitted. Confounding can even reverse the expected sign.</p>
+<p data-fr="Seuls les profils numériques avec prix sont retenus, hors socles collectifs, Élémental et Dragon à profil variable. Le calculateur utilise tout cet échantillon. Pour le test ci-dessous, chaque fiche est retirée avant d’estimer son coût. Écart = bestiaire − estimation avec règles.">Priced numeric profiles only, excluding collective bases, Elemental and variable Dragon. The calculator uses this full sample. Each row below is held out before estimating its price. Gap = bestiary minus estimate with rules.</p>
+<div class="scroll"><table><thead><tr><th>WFB3</th><th data-fr="Bestiaire">Bestiary</th><th data-fr="Profil seul">Stats only</th><th data-fr="Avec règles">With rules</th><th data-fr="Écart">Gap</th></tr></thead><tbody id="cv"></tbody></table></div></details>
+<div id="passages"></div>
+</section>
+<section id="rules" hidden>
+<h2 data-fr="WFB3 · Index des règles">WFB3 · Rule index</h2>
+<p data-fr="Les mots-clés sont des titres éditoriaux. Survole ou ouvre un passage pour lire le texte anglais et vérifier les conditions. Une fiche peut décrire plusieurs variantes ou options.">Keywords are editorial labels. Hover or expand to read the English text and check conditions. One entry may cover multiple variants or options.</p>
+<select id="keyword" aria-label="Keyword / Mot-clé"></select><div id="matches"></div>
+</section>
 <section id="bench" hidden>
 <h2 data-fr="Comparaison des coûts">Cost comparison</h2>
 <p data-fr="Zhu UPS — Blog 2012 · errata Spreadsheet v001 (P2, provisoire)">Zhu UPS — Blog 2012 · errata Spreadsheet v001 (P2, provisional)</p>
 <p data-fr="V2 et V3 indiquent les tarifs publiés. Zhu et V2 calculée utilisent les mêmes caractéristiques, sans équipement ni options. — donnée manquante, ? lecture incertaine, ★ règle personnelle.">V2 and V3 are published prices. Zhu and V2 formula use the same stats without gear or upgrades. — missing data, ? uncertain reading, ★ personal rule.</p>
 <a href="https://oldhammer-wfb.lovable.app/">Oldhammer Rules Index</a> · <button id="syncStatus" disabled></button>
 <p data-fr="En orange, les divergences entre le tableau et la fiche. Écart = bestiaire − Zhu. Les profils variables restent sans estimation.">Amber marks differences between the table and the bestiary. Gap = bestiary − Zhu. Variable profiles have no estimate.</p>
-<div class="filters"><input type="search" id="search" aria-label="Search / Rechercher" placeholder="Search / Rechercher">
+<p data-fr="¹ Estimation expérimentale sans la fiche testée. Les saisies personnelles et profils exclus restent sans estimation V3.">¹ Experimental estimate excluding the tested entry. Personal overrides and excluded profiles have no V3 estimate.</p><div class="filters"><input type="search" id="search" aria-label="Search / Rechercher" placeholder="Search / Rechercher">
 <select id="filter" aria-label="Filter / Filtrer"><option value="all" data-fr="Toutes les entrées">All entries</option><option value="conflict" data-fr="Divergences V3">V3 discrepancies</option><option value="rules" data-fr="Avec règles">With rules</option><option value="stats" data-fr="Avec profil">With stats</option><option value="both" data-fr="Avec les deux tarifs">Both prices</option></select><output id="count"></output></div>
 <p data-fr="Déplie une ligne, puis survole ou touche une règle. Les coûts en plus sont indiqués séparément.">Expand a row, then hover over or tap a rule. Extra costs are listed separately.</p>
-<p data-fr="Le nombre après le nom compte les notices complémentaires. * Saisie personnelle temporaire, effacée au rechargement.">The number after the name counts extra notes. * Personal input clears on reload.</p><div class="scroll"><table id="book"><thead><tr><th data-fr="Créature">Creature</th><th>V2</th><th data-fr="V3 tableau">V3 table</th><th data-fr="V3 bestiaire">V3 bestiary</th><th title="Zhu UPS — Blog 2012 · errata Spreadsheet v001 (P2)">Zhu UPS</th><th data-fr="V2 calculée">V2 formula</th><th data-fr="Écart">Gap</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p data-fr="Le nombre après le nom compte les notices complémentaires. * Saisie personnelle temporaire, effacée au rechargement.">The number after the name counts extra notes. * Personal input clears on reload.</p><div class="scroll"><table id="book"><thead><tr><th data-fr="Créature">Creature</th><th>V2</th><th data-fr="V3 tableau">V3 table</th><th data-fr="V3 bestiaire">V3 bestiary</th><th data-fr="V3 estimée¹">V3 estimate¹</th><th title="Zhu UPS — Blog 2012 · errata Spreadsheet v001 (P2)">Zhu UPS</th><th data-fr="V2 calculée">V2 formula</th><th data-fr="Écart">Gap</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p><a href="https://www.scribd.com/document/862548473/1987-Ravening-Hordes">V2 · Ravening Hordes</a> · <a href="https://github.com/Dreadaxe/oldhammer-rules-data/blob/main/content/rulebook/advanced-rules-gaming-and-points.md#points-for-creatures">V3 · Points for Creatures</a> · <a href="https://realmofzhu.blogspot.com/2011/11/oldhammer-universal-points-system.html">Zhu · O:UPS</a></p>
 <p data-fr="Les listes V2 et les coûts de base V3 peuvent couvrir des équipements différents. L’écart ne mesure pas le prix des règles. Les notices résument les effets de la V3 et les options sont des exemples soumis aux listes d’armée.">V2 lists and V3 base prices can include different gear. The difference does not price special rules. Notes summarise V3 effects and upgrade examples are subject to army list restrictions.</p>
 </section>
@@ -281,7 +312,7 @@ translate.push(statusLabel);
 byId('syncStatus').onclick=()=>{
  if(!pending)return;
  references=pending.prices;records=pending.entries;
- pending=null;syncState='current';statusLabel();renderBook();
+ pending=null;syncState='current';statusLabel();showPage();
 };
 async function syncBook(){
  if(location.protocol!=='https:')return;
@@ -303,7 +334,7 @@ async function syncBook(){
    pending=next;syncState='updated';
   }else{
    references=next.prices;records=next.entries;syncState='current';
-   if(!byId('bench').hidden)renderBook();
+   showPage();
   }
  }catch{syncState='failed'}
  finally{clearTimeout(timer);statusLabel()}
@@ -330,7 +361,7 @@ function detailsV3(cell,name,entry){
   const block=el(cell,'div');block.className='rule source';
   const trigger=el(block,'button',tr('Special Rules · original English','Règles spéciales · texte anglais'));
   const content=el(block,'div');
-  for(const section of entry.rules.split(/\n\s*\n/)){
+  for(const section of entry.rules.replace(/^---\nslug:[\s\S]*?^---$/gm,'').split(/\n\s*\n/)){
    if(section.trim().startsWith('|')){
     const table=el(content,'table');
     for(const line of section.split('\n')){
@@ -395,13 +426,365 @@ function saveNotes(){
  catch{alert(tr('Storage unavailable. Notes last until reload.','Stockage indisponible. Notes conservées jusqu’au rechargement.'))}
  renderBook();
 }
+const labels=Object.fromEntries(`chaos|Chaos attributes|Attributs du Chaos
+spells|Spell selection|Choix des sorts
+hate|Hatred|Haine
+stomp|Stomp|Piétinement
+armour|Armour restrictions|Restrictions d’armure
+bite|Bite|Morsure
+poison|Poisoned attack|Attaque empoisonnée
+wizard|Wizard characters|Personnages sorciers
+fear|Fear · under 10 ft|Peur · moins de 10 pieds
+grudge|Grudges|Rancunes
+burden|Armour encumbrance|Encombrement de l’armure
+riding|Riding restrictions|Restrictions d’équitation
+frenzy|Frenzy · specific troops|Frénésie · troupes spécifiques
+slayer|Slayers|Tueurs
+magic|Magic aptitude|Aptitude à la magie
+inherit|Inherited Dwarf rules|Règles naines héritées
+saga|Saga animosity|Animosité des sagas
+cult|Cult warriors|Guerriers de culte
+profile|Profile variants|Variantes de profil
+dislike|Dislike of goblinoids|Aversion pour les gobelinoïdes
+elf|Goblins fear Elves|Peur des Elfes chez les Gobelins
+mist|Mist|Brume
+missile|Missile fire|Tirs
+vision|Vision in mist|Vision dans la brume
+daylight|Daylight|Lumière du jour
+leader|Unit leadership|Commandement d’unité
+animosity|Animosity|Animosité
+range|Extended range|Portée accrue
+forest|Woodland movement|Déplacement en forêt
+banner|Army standard|Grande bannière
+mind|Psychology|Psychologie
+shape|Transformation|Métamorphose
+wolf|Giant wolf form|Forme de loup géant
+contest|Competition rules|Règles de tournoi
+unit|Unit organisation|Organisation des unités
+resolve|Immune to fear and panic|Immunité à la peur et à la panique
+scales6|Natural save 6+|Sauvegarde naturelle 6+
+scales5|Natural save 5+|Sauvegarde naturelle 5+
+scales4|Natural save 4+|Sauvegarde naturelle 4+
+odour|Immune to stench|Immunité à la puanteur
+energy|Magic points|Points de magie
+assassin|Assassins|Assassins
+gear|Equipment|Équipement
+slave|Slaves|Esclaves
+water|Water movement|Déplacement aquatique
+cover|Hard cover|Couvert lourd
+base|Shared base|Socle commun
+charge|Charge restrictions|Contraintes de charge
+skirmish|Skirmishers|Tirailleurs
+antidote|Poison immunity|Immunité au poison
+nomagic|No wizards|Aucun sorcier
+terrain|Terrain movement|Franchissement
+height|Height in combat|Taille au combat
+trip|Tripping|Trébuchement
+fall|Falling|Chute
+drunk|Drunkenness|Ivresse
+weapon|Melee attacks|Attaques de mêlée
+throw|Throwing objects|Lancer d’objets
+special|Special actions|Actions spéciales
+pierce|Armour penetration|Pénétration d’armure
+feed|Feeding|Festin
+mercenary|Mercenary loyalty|Loyauté des mercenaires
+burn|Flammable|Inflammable
+stupid|Stupidity|Stupidité
+smell|Stench|Puanteur
+regen|Regeneration|Régénération
+living|Fear · living creatures of any size|Peur · vivants de toute taille
+immune|Psychology immunity|Immunité psychologique
+rout|Rout|Déroute
+unstable|Instability|Instabilité
+control|Control|Contrôle
+rider|Rider attacks|Attaques du cavalier
+target|Targeting|Ciblage
+coward|Cowardice|Lâcheté
+mount|Mount|Monture
+mounted|Mounted save|Sauvegarde montée
+damage|Damage resolution|Résolution des dégâts
+aura|Fear · radius|Peur · rayon
+magicOnly|Protection against mundane damage|Protection contre les dégâts ordinaires
+host|Ethereal host|Ost éthéré
+ether|Ethereal movement|Déplacement éthéré
+deploy|Deployment|Déploiement
+chill|Chill attack|Attaque glaciale
+claw|Claws|Griffes
+tusk|Tusks|Défenses
+stubborn|Obstinacy|Obstination
+pursuit|Pursuit|Poursuite
+night|Darkness|Obscurité
+howl|Howl|Hurlement
+large|Large size|Grande taille
+terror|Fear · modified test|Peur · test modifié
+variable|Variable characteristics|Caractéristiques variables
+breath|Breath weapon|Souffle
+wings|Wings|Ailes
+prey|Prey selection|Choix des proies
+skin|Poisonous skin|Peau toxique
+tongue|Sticky tongue|Langue collante
+ambush|Ambush|Embuscade
+latch|Automatic hits|Touches automatiques
+fire|Fear of fire|Peur du feu
+empathy|Empathy|Empathie
+trunk|Trunk attack|Attaque de trompe
+crew|Crew|Équipage
+fireproof|Fire behaviour|Réaction au feu
+stone|Petrification|Pétrification
+gaze|Petrifying gaze|Regard pétrifiant
+bond|Master bond|Lien au maître
+demon|Demonic rules|Règles démoniaques
+size|Size categories|Catégories de taille
+split|Splitting|Division
+magical|Magical attacks|Attaques magiques
+review|Pending review|À vérifier`.split('\n').map(l=>{const [key,...pair]=l.split('|');return [key,pair]}));
+const tagName=k=>tr(...labels[k]);
+const keyMap=Object.fromEntries(`Beastman|chaos spells
+Centaur|hate stomp armour spells
+Coatl|bite+poison wizard fear spells
+Dwarf|hate grudge burden riding frenzy slayer magic spells
+Norse Dwarf|inherit saga cult
+Chaos Dwarf|profile dislike burden riding magic spells cult chaos
+Elf/Dark Elf|elf burden
+Fimir-Fimm|wizard mist missile vision daylight leader
+Gnome|hate riding spells
+Goblin|animosity hate elf leader spells
+Halfling|riding range forest spells
+Half-orc|leader spells
+Hobgoblin|banner banner banner spells
+Human|spells mind
+Were|shape shape shape shape shape shape shape magic mind wolf leader contest
+Chaos Thug|profile leader unit chaos chaos
+Lizardman|resolve scales6 odour leader spells
+Orc|animosity leader spells frenzy
+Pygmy|forest spells
+Skaven|wizard energy assassin gear chaos
+Slann|slave water cover frenzy magic
+Snotling (base)|base base charge skirmish antidote nomagic
+Zoat|forest scales6 stomp wizard spells
+Giant|fear terrain height trip fall drunk weapon throw special
+Minotaur|fear pierce feed nomagic leader
+Ogre|fear pierce mercenary magic
+Treeman|fear scales5 burn stomp pierce hate throw forest
+Troglodyte|fear stupid resolve smell pierce leader nomagic
+Troll|fear stupid regen regen weapon+bite+claw special pierce armour
+Carrion|living immune antidote rout unstable control bite rider target
+Ghoul|fear bite+claw+poison coward feed gear
+Liche|living immune antidote rout unstable control wizard spells
+Mummy|fear stupid burn antidote weapon+claw
+Skeleton|living unstable control immune rout antidote damage
+Undead Hero|living immune unstable leader rout mount
+Undead Horseman|base living rout mounted unstable antidote mount control immune terrain
+Vampire|control damage wizard shape shape bite spells energy magic
+Zombie|living unstable control immune rout
+Ghost|immune aura magicOnly damage host ether deploy
+Spectre|immune aura magicOnly chill host ether mount deploy
+Wight|immune aura magicOnly chill host ether deploy
+Wraith|immune aura magicOnly chill host ether deploy
+Bear|claw fear
+Boar|tusk mount control stubborn
+Cold One|fear pierce stupid mount charge control charge smell stomp+bite
+Cold One Warhound|bite+pierce scales5 stupid charge charge pursuit smell
+Dire Wolf|night howl
+Dragon|large terror variable+stomp+bite pierce breath contest magic wings
+Eagle|fear claw pierce
+Giant Bat|stomp
+Giant Frog|prey skin tongue bite
+Giant Leech|fear ambush bite+poison latch fire water
+Giant Rat|empathy bite+poison chaos
+Giant Snail|charge immune special+poison scales4
+Giant Spider|immune+fire aura bite+poison pierce scales4 forest
+Giant Wolf|mount armour bite charge charge fire
+Hobhound|mount bite contest
+Horse|mount fire
+Mammoth|large terror stomp+trunk crew
+Swarm|profile base base damage charge charge special
+Warhorse|mount stomp fireproof
+Warhound|bite
+Chaos Hound|bite chaos
+Chaos Steed|mount stomp chaos
+Chimera|large terror variable pierce poison breath contest
+Cockatrice|fear stomp+bite+stone contest
+Gorgon|terror poison gaze magic
+Griffon|large terror variable pierce contest
+Harpy|claw contest
+Hippogriff|large terror variable pierce contest mount
+Hydra|large terror scales5 profile breath bite pierce contest
+Jabberwock|fear stupid stomp pierce regen contest
+Manticore|large terror stomp pierce contest
+Wyvern|large aura variable pierce scales5 contest mount
+Demonic Familiar|mind bond energy demon special contest
+Greater Demon|mind wings aura demon special spells contest
+Lesser Demon|mind wings aura demon special contest
+Elemental|size split damage magic magical special mind`.split('\n').map(l=>l.split('|')));
+function clauses(name,e){
+ if(!e?.rules)return [];
+ const source=Object.keys(keyMap).find(k=>initial.entries[k].rules===e.rules);
+ const keys=keyMap[source]?.split(' ')||[];
+ const text=e.rules.replace(/^---\nslug:[\s\S]*?^---$/gm,'').trim();
+ let next=1,parts=[];
+ for(const s of text.split(/\n(?=\d+\. )/)){
+  const num=Number(s.match(/^(\d+)\. /)?.[1]);
+  if(num===next){next++;parts.push(s)}
+  else if(parts.length)parts[parts.length-1]+='\n'+s;
+  else parts.push(s);
+ }
+ return parts.map((body,i)=>({body:body.trim(),tags:(parts.length===keys.length?keys[i]:'review').split('+')}));
+}
+const features='fear pierce stupid immune forest poison antidote'.split(' ');
+const excluded=['Swarm','Snotling (base)','Elemental','Dragon'];
+let corpus,bookRef,model,sample,validation;
+function prepare(){
+ if(bookRef===records)return;
+ corpus=Object.entries(records).map(([name,e])=>{
+  const parts=clauses(name,e);
+  return {name,e,parts,tags:new Set(parts.flatMap(p=>p.tags))};
+ });
+ sample=corpus.filter(r=>r.e.stats&&r.e.points>0&&!excluded.includes(r.name)&&!r.tags.has('review'));
+ model=fit(sample,features);
+ validation=sample.map(r=>{
+  const rest=sample.filter(x=>x!==r);
+  const pred=keys=>estimate(fit(rest,keys),r.e.stats,r.tags);
+  return {...r,pred:pred(features),basic:pred([])};
+ });
+ bookRef=records;
+}
+// Ridge regression in log points. Standardise stats only; intercept unpenalised.
+function fit(rows,keys){
+ const mean=fn=>rows.reduce((s,r)=>s+fn(r),0)/rows.length;
+ const mu=stats.map((_,i)=>mean(r=>r.e.stats[i]));
+ const sd=mu.map((m,i)=>Math.sqrt(mean(r=>(r.e.stats[i]-m)**2))||1);
+ const vec=(a,t)=>[1,...a.map((v,i)=>(v-mu[i])/sd[i]),...keys.map(k=>+t.has(k))];
+ const n=1+mu.length+keys.length;
+ const mat=Array.from({length:n},(_,i)=>Array.from({length:n+1},(_,j)=>i&&i===j?2:0));
+ for(const r of rows){
+  const x=vec(r.e.stats,r.tags); x.push(Math.log(r.e.points));
+  for(let i=0;i<n;i++)for(let j=0;j<=n;j++)mat[i][j]+=x[i]*x[j];
+ }
+ // Positive definite normal equations
+ for(let i=0;i<n;i++){
+  const pivot=mat[i][i];
+  for(let j=i;j<=n;j++)mat[i][j]/=pivot;
+  for(let k=0;k<n;k++)if(k!==i){
+   const f=mat[k][i];
+   for(let j=i;j<=n;j++)mat[k][j]-=f*mat[i][j];
+  }
+ }
+ return {vec,b:mat.map(row=>row[n])};
+}
+function estimate(m,a,t){return Math.exp(m.vec(a,t).reduce((s,v,i)=>s+v*m.b[i],0))}
+const pts=x=>Number.isFinite(x)?fmt(+x.toFixed(2))+' pts':'—';
+const rawValue=a=>a.reduce((s,x,i)=>s+(x-profiles[0][i])*weights[i],5);
+const v=byId('v3pick'),ruleFilter=byId('keyword');
+let selected=new Set(),draft;
+function option(s,key,title){const o=el(s,'option',title);o.value=key}
+function chooseV3(name){
+ prepare();
+ v.value=name;
+ const r=corpus.find(r=>r.name===name);
+ selected=new Set(features.filter(k=>r?.tags.has(k)));
+ draft=(r?.e.stats||profiles[0]).slice();
+ drawV3();
+}
+function passage(parent,p){
+ const d=el(parent,'details'),s=el(d,'summary',(p.body.match(/^\d+\. /)?.[0]||'')+p.tags.map(tagName).join(' · '));
+ s.title=p.body;
+ el(d,'div',p.body).className='original';
+}
+function drawV3(){
+ prepare();
+ const r=corpus.find(r=>r.name===v.value),a=byId('vstats'),b=byId('effects'),out=byId('passages');
+ a.replaceChildren();b.replaceChildren();out.replaceChildren();
+ stats.forEach(([en,fr],i)=>{
+  const input=el(el(a,'label',tr(en,fr)),'input');
+  input.type='number';input.min=0;input.max=10;input.required=true;input.value=draft[i];
+  input.oninput=()=>{draft[i]=input.validity.valid?input.valueAsNumber:NaN;score()};
+ });
+ for(const k of features){
+  const l=el(b,'label'),c=el(l,'input');c.type='checkbox';c.checked=selected.has(k);
+  el(l,'span',tagName(k));el(l,'b');
+  c.onchange=()=>{if(c.checked)selected.add(k);else selected.delete(k);score()};
+ }
+ if(r){
+  el(out,'h2',r.name+' · '+r.e.page);
+  if(r.name==='Ogre')el(out,'p',tr('§3 · Published adjustment for −1 Ld when serving goblinoids: 0 pts.','§3 · Ajustement publié pour −1 Cd au service des gobelinoïdes : 0 pt.'));
+  r.parts.forEach(p=>passage(out,p));
+ }
+ function score(){
+  const valid=draft.every(Number.isFinite),n=valid?estimate(model,draft,selected):NaN;
+  const unchanged=r&&draft.every((x,i)=>x===r.e.stats[i])&&features.every(k=>selected.has(k)===r.tags.has(k));
+  byId('vtotal').textContent='≈ '+pts(n);
+  byId('vz').textContent='Zhu UPS 2E · '+pts(valid?zhuScore(rawValue(draft)).points:NaN);
+  byId('published').textContent=r?r.name+' · '+tr('Original bestiary','Bestiaire d’origine')+' '+pts(r.e.points)+' · '+tr('Table','Tableau')+' '+pts(references[r.name])+(unchanged?'':' · '+tr('Modified','Modifié')):'';
+  byId('vbase').textContent=tr('Model without selected tags','Modèle sans les mots-clés cochés')+' · '+pts(valid?estimate(model,draft,new Set()):NaN);
+  [...b.children].forEach((l,i)=>{
+   const key=features[i],t=new Set(selected);t.delete(key);
+   const off=estimate(model,draft,t);t.add(key);
+   const diff=estimate(model,draft,t)-off;
+   l.lastChild.textContent=(diff>0?'+':'')+pts(diff)+' · n='+sample.filter(r=>r.tags.has(key)).length;
+  });
+ }
+ score();
+}
+function showV3(){
+ prepare();
+ const name=v.value||'Ogre';
+ v.replaceChildren();
+ for(const r of corpus.filter(r=>r.e.stats).sort((a,b)=>a.name.localeCompare(b.name)))option(v,r.name,r.name);
+ option(v,'*',tr('Custom','Personnel'));
+ v.value=name;
+ if(!draft)chooseV3(name);else drawV3();
+ const error=k=>{
+  const a=validation.map(r=>Math.abs(r[k]/r.e.points-1)).sort((a,b)=>a-b);
+  return fmt(+((a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])*50).toFixed(1))+' %';
+ };
+ byId('validation').textContent=tr('Median absolute percentage error','Erreur absolue médiane en pourcentage')+' · '+sample.length+tr(' profiles',' profils')+' · '+tr('Stats only','Caractéristiques seules')+' '+error('basic')+' · '+tr('With keywords','Avec mots-clés')+' '+error('pred');
+ const t=byId('cv');t.replaceChildren();
+ for(const r of validation){
+  const row=el(t,'tr');el(row,'th',r.name);
+  for(const x of [r.e.points,r.basic,r.pred,r.e.points-r.pred])el(row,'td',pts(x));
+ }
+}
+v.onchange=()=>chooseV3(v.value);
+byId('restore').onclick=()=>chooseV3(v.value);
+byId('transfer').onclick=()=>{
+ if(!fields.every(x=>x.validity.valid&&x.valueAsNumber<=10))return alert(tr('Use stats from 0 to 10.','Utilise des valeurs de 0 à 10.'));
+ chooseV3('*');draft=fields.map(x=>x.valueAsNumber);location.hash='wfb3';
+};
+function showRules(){
+ prepare();
+ const key=ruleFilter.value||'regen';
+ ruleFilter.replaceChildren();
+ const keys=[...new Set(corpus.flatMap(r=>[...r.tags]))].sort((a,b)=>tagName(a).localeCompare(tagName(b)));
+ for(const k of keys)option(ruleFilter,k,tagName(k)+' ('+corpus.filter(r=>r.tags.has(k)).length+')');
+ ruleFilter.value=keys.includes(key)?key:keys[0];
+ listRules();
+}
+function listRules(){
+ const k=ruleFilter.value,out=byId('matches'),rows=corpus.filter(r=>r.tags.has(k));
+ out.replaceChildren();
+ const subset=sample.filter(r=>r.tags.has(k));
+ const same=Object.keys(labels).filter(o=>o!==k&&subset.length&&sample.every(r=>r.tags.has(o)===r.tags.has(k)));
+ el(out,'p',rows.length+tr(' entries · ',' fiches · ')+subset.length+tr(' in sample · ',' dans l’échantillon · ')+(features.includes(k)?tr('Modelled','Modélisé'):tr('No separate estimate','Sans estimation distincte')));
+ if(same.length)el(out,'b',tr('Always paired in sample with ','Toujours associé dans l’échantillon à ')+same.map(tagName).join(', '));
+ for(const r of rows){
+  const h=el(out,'h2',r.name+' · '+pts(r.e.points)+' · ');
+  el(h,'a',r.e.page+' ↗').href=sourceRoot+r.e.chapter+'.md#L'+r.e.line;
+  if(r.e.stats)el(out,'button',tr('Open in WFB3','Ouvrir en WFB3')).onclick=()=>{chooseV3(r.name);location.hash='wfb3'};
+  r.parts.filter(p=>p.tags.includes(k)).forEach(p=>passage(out,p));
+ }
+}
+ruleFilter.onchange=listRules;
 function showPage(){
- const active=location.hash==='#benchmark';
- byId('calc').hidden=active;
- byId('bench').hidden=!active;
- byId('goCalc').setAttribute('aria-current',active?'false':'page');
- byId('goBench').setAttribute('aria-current',active?'page':'false');
- if(active) renderBook();
+ const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules'})[location.hash]||'calc';
+ for(const key of ['calc','bench','wfb3','rules']){
+  byId(key).hidden=key!==id;
+  document.querySelector('.tabs a[href="#'+(key==='calc'?'calculator':key==='bench'?'benchmark':key)+'"]')?.setAttribute('aria-current',key===id?'page':'false');
+ }
+
+ if(id==='bench')renderBook();
+ if(id==='wfb3')showV3();
+ if(id==='rules')showRules();
 }
 function el(parent,tag,value){
  const node=document.createElement(tag);
@@ -410,6 +793,7 @@ function el(parent,tag,value){
  return node;
 }
 function renderBook(){
+ prepare();
  const rows=byId('rows'),filter=byId('filter').value;
  const q=byId('search').value.toLowerCase().trim();
  rows.replaceChildren();
@@ -421,7 +805,7 @@ function renderBook(){
   if(filter==='conflict'&&!conflict)continue;
   const profile=personal[name]||entry?.stats,rules=[...(notes[name]||[]),...(mine[name]||[]).map(([title,body,price],index)=>['★ '+title,'★ '+title,body,body,price,index])];
   if(filter==='rules'&&!rules.length&&!entry?.rules||filter==='stats'&&!profile||filter==='both'&&!published2[name])continue;
-  if(![name,entry?.rules||"",...rules.flatMap(r=>r.slice(0,2))].join(' ').toLowerCase().includes(q))continue;
+  if(![name,entry?.rules||"",...clauses(name,entry).flatMap(p=>p.tags.flatMap(k=>labels[k])),...rules.flatMap(r=>r.slice(0,2))].join(' ').toLowerCase().includes(q))continue;
   count++;
   const raw=profile?.reduce((v,x,i)=>v+(x-profiles[0][i])*weights[i],5);
   const z=profile?calculate(raw,true).points:null;
@@ -430,7 +814,8 @@ function renderBook(){
   const btn=el(label,'button');
   const suffix=(personal[name]?' *':'')+(rules.length?' · '+rules.length:'');
   el(row,'td',published2[name]?fmt(published2[name])+(['Goblin','Zombie'].includes(name)?' ?':''):'—');
-  for(const n of [references[name],price,z,profile?calculate(raw,false).points:null,profile&&price!=null?price-z:null])el(row,'td',n==null?'—':fmt(n));
+  const held=personal[name]?null:validation.find(r=>r.name===name)?.pred;
+  for(const n of [references[name],price,held==null?null:+held.toFixed(2),z,profile?calculate(raw,false).points:null,profile&&price!=null?price-z:null])el(row,'td',n==null?'—':fmt(n));
   const detail=el(rows,'tr');
   function toggle(){
    detail.hidden=!opened.has(name);
@@ -440,7 +825,12 @@ function renderBook(){
   }
   btn.onclick=()=>{if(opened.has(name))opened.delete(name);else opened.add(name);toggle()};
   function fillDetail(){
-   const cell=el(detail,'td');cell.colSpan=7;detailsV3(cell,name,entry);cell.className='info';
+   const cell=el(detail,'td');cell.colSpan=8;detailsV3(cell,name,entry);cell.className='info';
+   if(entry?.stats)el(cell,'button',tr('Open source profile in WFB3','Ouvrir la fiche originale en WFB3')).onclick=()=>{chooseV3(name);location.hash='wfb3'};
+   if(entry?.rules){
+    const list=el(cell,'details');el(list,'summary',tr('Editorial keywords by paragraph','Mots-clés éditoriaux par paragraphe'));
+    clauses(name,entry).forEach(p=>passage(list,p));
+   }
    if(profile){
     el(cell,'b',personal[name]?tr('Your input *','Ta saisie *'):tr('V3 bestiary','Bestiaire V3'));
     const line=el(cell,'div');line.className='line';
@@ -544,7 +934,7 @@ function refresh(){
  const zhu=byId('mode').value==='zhu';
  const {base,factor,points}=calculate(raw,zhu);
  byId('formula').textContent=tr('Profile ','Profil ')+fmt(raw)+(base===raw?'':' → '+fmt(base))+' × '+fmt(factor)+(points===base*factor?' = ':' ≈ ')+fmt(points)+' pts · '+tr('Equipment','Équipement')+' +'+fmt(cost);
- byId('compare').textContent=(zhu?'WFB2':'Zhu UPS')+tr(' with equipment: ',' avec équipement : ')+fmt(calculate(raw,!zhu).points+cost)+' pts';
+ byId('compare').textContent=(zhu?'WFB2':'Zhu UPS 2E')+tr(' with equipment: ',' avec équipement : ')+fmt(calculate(raw,!zhu).points+cost)+' pts';
  byId('total').textContent=fmt(points+cost)+' pts';
 }
 function clearGear(){
