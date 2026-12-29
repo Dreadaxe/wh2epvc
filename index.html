@@ -90,14 +90,26 @@ th:first-child{text-align:left}
 #pairs button{margin-top:12px}#pairs div{overflow-wrap:anywhere}#pairs summary{letter-spacing:0}
 #pairs details[open]{background:#f5efdf;padding:12px;margin:8px 0}
 #rules .filters select{min-width:0;flex:1 1 200px}
+#valueRows{margin-top:14px;background:#fffcf3}
+#valueRows details{padding:10px 14px}#valueRows details[open]{border-left:4px solid #193c37;background:#faf5e7}
+#valueRows summary{letter-spacing:0;display:grid;grid-template-columns:16px 1fr 9em 8em;align-items:center;gap:6px}
+#valueRows summary:before{content:"▸"}#valueRows details[open] summary:before{content:"▾"}
+#valueRows summary b{color:#193c37;font-variant-numeric:tabular-nums}
+#valueRows a{display:block;overflow-wrap:anywhere;margin:8px 0}
+#valueRows .badge{justify-self:start;margin:0}
+#levels{margin:14px 0}#levels button{font-size:14px}
+#levels [aria-pressed=true]{background:#193c37;color:white}
+.citation{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px dotted #b9af96;margin-top:8px}
+.citation button{padding:4px 8px;font-size:14px}
+@media(max-width:640px){#valueRows summary{grid-template-columns:12px 1fr auto}#valueRows .badge{grid-column:2}#valueRows summary b{grid-column:3;grid-row:1/3}}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.7</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
-<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a id="goBench" href="#benchmark">Benchmark</a></div>
+<small>OLDHAMMER / WFB 2 + 3 · v0.8</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
 <section id="stats" aria-label="Characteristics and point adjustments"></section>
@@ -128,7 +140,7 @@ th:first-child{text-align:left}
 <small data-fr="Zhu UPS 2E — Blog 2012 · errata Spreadsheet v001 · profil seul">Zhu UPS 2E — Blog 2012 · errata Spreadsheet v001 · stats only</small>
 <div id="effectsPanel"><h2 data-fr="Effet estimé des règles">Estimated rule effects</h2>
 <p data-fr="Chaque ligne compare avec et sans cette famille de règles, toutes les autres cases restant identiques. Les écarts ne s’additionnent pas. n indique le nombre de profils concernés.">Each row compares this rule family on and off with other selections fixed. Differences do not add up. n counts affected training profiles.</p>
-<div id="effects"></div></div>
+<div id="effects"></div><a href="#values" data-fr="Consulter les coûts et les sources">Review costs and sources</a></div>
 <p id="validation"></p>
 <details><summary data-fr="Méthode et vérification profil par profil">Method and profile checks</summary>
 <p data-fr="Régression ridge (λ = 2) sur le logarithme du coût du bestiaire, avec les 12 caractéristiques standardisées et 7 indicateurs binaires. Les variantes et conditions sont regroupées. Le modèle ignore les autres règles et les suppléments facultatifs. Des effets confondus peuvent même inverser le signe attendu.">Ridge regression (λ = 2) on log bestiary prices with 12 standardised stats and 7 binary flags. Variants and conditions are pooled. Other rules and optional upgrades are omitted. Confounding can even reverse the expected sign.</p>
@@ -144,6 +156,19 @@ th:first-child{text-align:left}
 <p data-fr="Δ = prix du voisin dans le bestiaire moins celui de la fiche sélectionnée. L’écart inexpliqué retire l’effet estimé des caractéristiques en excluant les deux fiches du modèle. Il peut inclure plusieurs règles, des options et des erreurs du modèle. Les mots-clés comparent les textes, y compris les conditions et restrictions.">Δ = neighbour’s bestiary price minus the selected entry’s price. The unexplained amount subtracts the estimated stat effect with both profiles excluded from the fit. It can reflect multiple rules, options and model error. Keywords compare texts including conditions and restrictions.</p></details>
 </section>
 <div id="passages"></div>
+</section>
+<section id="values" hidden>
+<h2 data-fr="WFB3 · Valeur des règles">WFB3 · Rule costs</h2>
+<p data-fr="Ouvre une ligne pour voir le calcul, les conditions et la source. Un zéro indique un coût inclus ou un supplément explicitement nul. Un tiret indique un coût inconnu.">Open a row for the calculation, conditions and source. Zero means included or explicitly free. A dash means unknown.</p>
+<div class="filters"><input type="search" id="valueQuery" placeholder="Rule or creature / Règle ou créature" aria-label="Rule or creature / Règle ou créature"><button id="clearValues" data-fr="Réinitialiser">Reset</button></div>
+<div id="levels" class="filters"></div>
+<p data-fr="⚠ Signe instable ou contraire à l’effet attendu. Les médianes statistiques ne sont jamais ajoutées au coût du profil.">⚠ Unstable or unexpected direction. Statistical medians are never added to the profile price.</p>
+<details><summary data-fr="Méthode et limites">Method and limitations</summary>
+<p data-fr="Les montants publiés proviennent de la transcription WFB3 liée à chaque ligne. Les comparaisons portent sur des variantes complètes. Un tarif s’applique uniquement à son contexte.">Published amounts come from the linked WFB3 transcription. Comparisons cover complete variants. Prices apply only in the stated context.</p>
+<p data-fr="Pour chaque famille modélisée, on active puis désactive la règle sur chaque profil concerné, en conservant les autres paramètres. La médiane de ces différences dépend de l’échantillon. Le test de stabilité retire une fiche à la fois et vérifie le signe du coefficient. Ces associations ne constituent pas des suppléments à ajouter.">For each modelled family, we toggle it on and off on each affected profile, holding everything else fixed. The median difference depends on the sample. The stability check removes one profile at a time and checks the coefficient sign. These associations are not surcharges to add.</p>
+<p data-fr="Les variantes restent distinctes des familles statistiques. Les passages indexés peuvent aussi décrire des conditions ou des options. Les règles personnelles sont exclues.">Variants are separate from statistical families. Indexed passages can include conditions or options. Personal notes are excluded.</p>
+</details>
+<div id="valueRows"></div>
 </section>
 <section id="rules" hidden>
 <h2 data-fr="WFB3 · Index des règles">WFB3 · Rule index</h2>
@@ -940,9 +965,114 @@ function listRules(){
 kind.onchange=buildKeywords;
 ruleFilter.onchange=buildVariants;
 variant.onchange=listRules;
+// Fixed citations to the transcription reviewed for 0.8. Live bestiary tags remain separate.
+const fixedRoot=sourceRoot.replace('/main/','/ece153e1ad5975170056822fe9042a8399b7b2aa/');
+const levels=[['Published','Publié'],['By comparison','Par comparaison'],['Statistical','Statistique'],['Unknown','Indéterminé']];
+const certainty=[['High','Élevée'],['Variant only','Variante entière'],['Low','Faible'],['No price','Sans tarif']];
+const signedCost=x=>(x>0?'+':'')+pts(x);
+const citations=[
+ [3,269,'Dragon · Flight','Dragon · Vol',50,'Per dragon, any profile.','Par dragon, quel que soit le profil.'],
+ [4,459,'Manticore · Flight','Manticore · Vol',50,'Winged variant.','Variante ailée.'],
+ [3,269,'Dragon · Magical powers','Dragon · Pouvoirs magiques',0,'No surcharge for these powers.','Aucun supplément pour ces pouvoirs.'],
+ [3,33,'Troll · Armour','Troll · Armure',0,'Wearing armour prevents regeneration.','Le port d’une armure empêche la régénération.'],
+ [2,189,'Ogre · Goblinoid employers','Ogre · Employeurs gobelinoïdes',0,'−1 Ld in this case only.','−1 Cd dans ce cas précis.'],
+ [1,1171,'Snotling · Missile weapons','Snotling · Armes de tir',0,'Included for the base as described.','Inclus pour le socle décrit.'],
+ [1,1173,'Snotling · Poisoned weapons','Snotling · Armes empoisonnées',5,'Per base, +1 S in melee and shooting.','Par socle, +1 F au corps à corps et au tir.'],
+ [5,83,'Ghoul · Melee weapon','Goule · Arme de mêlée',0,'One weapon included. Poison applies to unarmed hits.','Une arme incluse. Le poison concerne les touches sans arme.'],
+ [5,217,'Undead Hero · Undead horse','Héros mort-vivant · Cheval mort-vivant','+10 × 1–5','Levels 5 / 10 / 15 / 20 / 25 → +10 / 20 / 30 / 40 / 50 pts.','Niveaux 5 / 10 / 15 / 20 / 25 → +10 / 20 / 30 / 40 / 50 pts.'],
+ ...[[52,'Animal handler','Dresseur',5],[60,'Assassin','Assassin',25],[92,'Berserker','Berserker',5],[158,'Falconer','Fauconnier',3],[172,'Flagellants','Flagellants',4],[184,'Foresters','Forestiers',2],[272,'Sappers','Sapeurs',3],[302,'Shapechangers','Métamorphes',20],[390,'Scouts','Éclaireurs',5]].map(([line,en,fr,n])=>[7,line,en,fr,n,'After equipment, subject to army list eligibility. Covers the troop type as a whole.','Après équipement, selon la liste d’armée. Couvre le type de troupe dans son ensemble.']),
+ [7,108,'Bombardier','Bombardier',20,'Added to the equipped character price.','À ajouter au prix du personnage équipé.'],
+ [7,254,'Levies','Levées',-2,'Apply before equipment. At 4½ points or less, halve equipment prices.','Avant équipement. À 4½ points ou moins, diviser le prix de l’équipement par deux.'],
+ [7,384,'Skirmishers','Tirailleurs',0,'Same price as ordinary troops.','Même coût que les troupes ordinaires.'],
+ [7,394,'Army standard','Grande bannière','2 × P + 50','Total formula, P = bearer’s value.','Formule du total, P = valeur du porteur.'],
+ [5,398,'Spectre · Mounted variant','Spectre · Variante montée',225-200,'225 − 200 = 25 pts. Movement 4 → 8 and hand weapon benefit (§7). The difference covers both.','225 − 200 = 25 pts. M 4 → 8 et avantage de l’arme de base (§7). L’écart couvre les deux.',391],
+ [5,246,'Skeleton → Undead Horseman','Squelette → Cavalier mort-vivant',20-10,'20 − 10 = 10 pts. Includes M 4 → 8, A 1 → 2, mounted save and specific rules. Not a generic mount price.','20 − 10 = 10 pts. Comprend M 4 → 8, A 1 → 2, sauvegarde montée et règles propres. Tarif non généralisable aux montures.',182]
+];
+let costFilter=-1,costData=[],costBook,costLang;
+function buildCosts(){
+ prepare();
+ if(costBook===records&&costLang===language.value)return;
+ const data=citations.map(([ch,line,en,fr,n,a,b,other])=>({
+  title:tr(en,fr),terms:[en,fr],level:other?1:0,price:typeof n==='number'?signedCost(n):n,
+  info:tr(a,b),src:ch===7?'special-troop-types':chapters[ch],lines:other?[other,line]:[line]
+ }));
+ const fits=sample.map(row=>fit(sample.filter(r=>r!==row),features));
+ features.forEach((k,i)=>{
+  const rows=sample.filter(r=>r.tags.has(k));
+  if(!rows.length)return;
+  const effects=rows.map(r=>{
+   const off=new Set(r.tags);off.delete(k);
+   return estimate(model,r.e.stats,r.tags)-estimate(model,r.e.stats,off);
+  });
+  const a=effects.slice().sort((x,y)=>x-y),mid=Math.floor(a.length/2);
+  const median=(a[mid]+a[Math.floor((a.length-1)/2)])/2;
+  const signs=fits.filter(f=>Math.sign(f.b[13+i])===Math.sign(model.b[13+i])).length;
+  const unexpected=k==='stupid'?median>0:median<0;
+  data.push({level:2,title:tagName(k)+tr(' · family median',' · médiane de la famille'),terms:labels[k],price:'≈ '+signedCost(median),rows,effects,k,unexpected,
+   info:tr('Median change over ','Variation médiane sur ')+rows.length+tr(' profiles. Same sign after omission in ',' profils. Même signe après retrait dans ')+signs+'/'+fits.length+tr(' fits.',' ajustements.'),
+   unstable:signs<fits.length});
+ });
+ const groups=new Map();
+ for(const r of corpus)for(const p of r.parts)for(const k of p.tags){
+  if(p.fee!=null||k==='mercenary'&&r.name==='Ogre'||k==='armour'&&r.name==='Troll'||k==='gear'&&r.name==='Ghoul'||k==='mount'&&['Undead Hero','Spectre'].includes(r.name))continue;
+  const title=precise(k,p),id=k+'|'+title;
+  if(!groups.has(id))groups.set(id,{k,title,terms:labels[k],rows:[],level:3,price:'—'});
+  const g=groups.get(id);
+  if(!g.rows.includes(r))g.rows.push(r);
+ }
+ for(const g of [...groups.values()].sort((a,b)=>a.title.localeCompare(b.title))){
+  if(features.includes(g.k)&&g.title===tagName(g.k)&&[...groups.values()].filter(x=>x.k===g.k).length===1)continue;
+  const subset=sample.filter(r=>g.rows.includes(r));
+  const shared=subset.length>1?Object.keys(labels).filter(o=>o!==g.k&&sample.every(r=>g.rows.includes(r)===r.tags.has(o))):[];
+  g.info=subset.length+'/'+g.rows.length+tr(' entries in sample. ',' fiches dans l’échantillon. ')+(shared.length?tr('Identical coverage with ','Même répartition que ')+shared.map(tagName).join(', '):features.includes(g.k)?tr('Only the whole family is modelled.','Seule la famille entière est modélisée.'):tr('No isolated price established.','Aucun prix isolé établi.'));
+  data.push(g);
+ }
+ costData=data;costBook=records;costLang=language.value;
+}
+function showCosts(){
+ buildCosts();
+ const q=byId('valueQuery').value.trim(),fold=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('−','-');
+ const filtered=costData.filter(c=>fold([c.title,...c.terms,...(c.rows||[]).map(r=>r.name)].join(' ')).includes(fold(q)));
+ const bar=byId('levels'),out=byId('valueRows');
+ bar.replaceChildren();out.replaceChildren();
+ for(const i of [-1,0,1,2,3]){
+  const n=filtered.filter(c=>i===-1||c.level===i).length;
+  const btn=el(bar,'button',(i<0?tr('All','Tous'):tr(...levels[i]))+' · '+n);
+  btn.setAttribute('aria-pressed',String(costFilter===i));
+  btn.onclick=()=>{costFilter=i;showCosts()};
+ }
+ for(const c of filtered){
+  if(costFilter>=0&&costFilter!==c.level)continue;
+  const d=el(out,'details'),head=el(d,'summary');
+  el(head,'span',c.title);el(head,'span',(c.unexpected||c.unstable?'⚠ ':'')+tr(...levels[c.level])).className='badge';el(head,'b',c.price);
+  el(d,'p',c.info);
+  if(c.unexpected)el(d,'p',tr('⚠ Unexpected direction. Other abilities and profile differences can reverse the apparent effect. Do not apply this as a price.','⚠ Sens inattendu. Les autres capacités et les différences de profil peuvent inverser l’effet apparent. Ne pas appliquer ce montant comme tarif.'));
+  if(c.unstable)el(d,'p',tr('⚠ The sign changes when a single profile is omitted.','⚠ Retirer une seule fiche peut inverser le signe.'));
+  if(c.level===2)el(d,'a',tr('WFB3 model and validation','Modèle WFB3 et validation')).href='#wfb3';
+  el(d,'b',tr('Confidence · ','Confiance · ')+(c.unstable||c.unexpected?tr('Very low','Très faible'):tr(...certainty[c.level])));
+  if(c.lines){
+   for(const line of c.lines)el(d,'a',c.src+' · L'+line+' ↗').href=fixedRoot+c.src+'.md#L'+line;
+  }else{
+   if(c.effects)el(d,'p',tr('Model changes by profile, with all other inputs fixed','Variations du modèle par profil, toutes choses égales par ailleurs'));
+   c.rows.forEach((r,i)=>{
+    const row=el(d,'div');row.className='citation';
+    el(row,'a',r.name+' · '+r.e.page+' ↗').href=sourceRoot+r.e.chapter+'.md#L'+r.e.line;
+    if(c.effects)el(row,'b',signedCost(c.effects[i]));
+    if(c.level===3&&c.k==='living'&&r.name==='Skeleton'){
+     el(row,'a',tr('Fear included, no breakdown','Peur comprise, sans ventilation')).href=fixedRoot+chapters[5]+'.md#L184';
+    }
+    if(r.e.stats)el(row,'button',tr('Load','Charger')).onclick=()=>{chooseV3(r.name);location.hash='wfb3'};
+   });
+  }
+ }
+ if(!out.children.length)el(out,'p',tr('No matching rule.','Aucune règle correspondante.'));
+}
+byId('valueQuery').oninput=showCosts;
+byId('clearValues').onclick=()=>{costFilter=-1;byId('valueQuery').value='';showCosts()};
+
 function showPage(){
- const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules'})[location.hash]||'calc';
- for(const key of ['calc','bench','wfb3','rules']){
+ const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values'})[location.hash]||'calc';
+ for(const key of ['calc','bench','wfb3','rules','values']){
   byId(key).hidden=key!==id;
   document.querySelector('.tabs a[href="#'+(key==='calc'?'calculator':key==='bench'?'benchmark':key)+'"]')?.setAttribute('aria-current',key===id?'page':'false');
  }
@@ -950,6 +1080,7 @@ function showPage(){
  if(id==='bench')renderBook();
  if(id==='wfb3')showV3();
  if(id==='rules')showRules();
+ if(id==='values')showCosts();
 }
 function el(parent,tag,value){
  const node=document.createElement(tag);
