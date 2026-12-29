@@ -120,14 +120,24 @@ th:first-child{text-align:left}
 #wizards .fine{font-size:14px;color:#48524e}
 #wizAudit .hissues{margin-top:12px}
 .tabs a{padding:9px 7px}
+#bCounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+#bTop div{font-size:14px;flex:1 1 43%}#bTop span{font:bold 23px Georgia,serif;flex:1 0 55%}
+#bTop{overflow-wrap:anywhere}
+#bGrid,#bCompare,#bLinks{margin:14px 0}
+#bTests button,#bGrid button,#bLinks button{font-size:14px}
+#bGrid button{border:0;background:transparent;color:#783426;font-weight:bold;text-decoration:underline;padding:4px}
+#bTests [aria-pressed=true]{background:#193c37;color:white}
+#bases .fine{font-size:14px;color:#48524e}
+#bGrid thead th{position:sticky;top:0;z-index:1;background:#193c37}
+@media(max-width:600px){#bCounts div{padding:7px;font-size:13px}#bCounts b{font-size:18px}#bCounts{grid-template-columns:1fr 1fr 1.3fr}#bTop div{flex-basis:100%}}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.10</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
-<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
+<small>OLDHAMMER / WFB 2 + 3 · v0.11</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
 <section id="stats" aria-label="Characteristics and point adjustments"></section>
@@ -175,6 +185,42 @@ th:first-child{text-align:left}
 </section>
 <div id="passages"></div>
 </section>
+<section id="bases" hidden>
+<h2 data-fr="WFB3 · Retrouver les coûts de base">WFB3 · Reconstruct base prices</h2>
+<p data-fr="Quelle base explique le plus de prix publiés ? Choisis une série pour vérifier les niveaux un par un et tester Zhu UPS 2E sur le profil ordinaire." >Which base explains the most published prices? Pick a series to check each level and test Zhu UPS 2E on the ordinary profile.</p>
+<div class="filters">
+<select id="bPick" aria-label="Series / Série"></select>
+<select id="bScope" aria-label="Evidence / Sources">
+<option value="both" data-fr="Héros et sorciers">Heroes and wizards</option>
+<option value="h" data-fr="Héros seuls">Heroes only</option>
+<option value="w" data-fr="Sorciers seuls">Wizards only</option>
+</select>
+</div>
+<p id="bContext"></p>
+<div id="bTop" class="result"></div>
+<p class="fine" data-fr="★ Meilleures bases par pas de 0,5 pt. Clique sur une valeur pour la tester. Écart = publié − test.">★ Best half-point bases. Choose a value to test it. Gap = published minus test.</p><div id="bTests" class="filters"></div>
+<div id="bCompare"></div>
+<div id="bPrices" class="scroll"></div>
+<div id="bLinks" class="filters"></div>
+<details><summary data-fr="Comment retrouver une base ?">How is a base reconstructed?</summary>
+<p data-fr="Pour chaque ligne, on soustrait d’abord le supplément magique éventuel. Le prix restant P est l’arrondi supérieur de B + niveau × min(B, 10). Tous les prix nets étudiés dépassent 10. On cherche donc les bases B donnant un résultat strictement supérieur à P − 1 et inférieur ou égal à P.">Subtract the magic surcharge, if any. The remaining price P equals B + level × min(B, 10), rounded up. Every net price here exceeds 10. A base B is compatible when the unrounded result is greater than P − 1 and at most P.</p>
+<p data-fr="On conserve les intervalles qui expliquent le plus de lignes. Chaque prix compte une fois, même si deux prix peuvent provenir du même calcul. Les fractions donnent les bornes exactes. Les demi-points ne sont que des valeurs à essayer. Le filtre « Meilleures bases incompatibles » signale les séries où aucune base ne maximise les deux groupes simultanément.">We keep the intervals matching the most rows. Each price counts once, even when two prices may share a calculation. Fractions give exact bounds. Half-points are just candidates to try. The conflicting best bases filter finds series where no base maximises both groups at once.</p>
+<p data-fr="Le test Zhu utilise les douze caractéristiques du profil ordinaire, sans équipement. Il injecte ce coût dans la formule WFB3. Une concordance ne prouve ni la méthode des auteurs ni une correction éditoriale.">The Zhu test uses the twelve ordinary stats without equipment and puts that price into the WFB3 formula. A match does not establish the designers’ method or an editorial correction.</p>
+</details>
+<h2 data-fr="Comparaison des séries">Compare series</h2>
+<div id="bCounts" class="scores"></div>
+<div class="filters"><input id="bSearch" type="search" placeholder="Creature / Créature" aria-label="Search / Rechercher">
+<select id="bFilter" aria-label="Filter / Filtrer">
+<option value="all" data-fr="Toutes les séries">All series</option>
+<option value="partial" data-fr="Prix inexpliqués">Unexplained prices</option>
+<option id="splitFilter" value="split" data-fr="Meilleures bases incompatibles">Conflicting best bases</option>
+<option value="zhu" data-fr="Zhu parmi les meilleures bases">Zhu among best fits</option>
+<option value="missing" data-fr="Sans base ordinaire">No ordinary base</option>
+</select><output id="bCount"></output></div>
+<div class="scroll" id="bGrid"></div>
+<button id="exportBases" data-fr="Exporter toutes les séries du mode sélectionné (CSV)">Export all series in selected mode (CSV)</button>
+<p class="fine" data-fr="La colonne « Accord » compte les prix expliqués par la meilleure base. « Test Zhu » compte ceux qu’explique le coût Zhu. Un tiret indique une donnée absente. Les comparaisons utilisent la transcription ece153e.">Best fit counts prices explained by a best base. Zhu test counts those explained by the Zhu price. A dash means unavailable. Comparisons use transcription ece153e.</p>
+</section>
 <section id="wizards" hidden>
 <h2 data-fr="WFB3 · Coût des sorciers">WFB3 · Wizard costs</h2>
 <p data-fr="Au prix du personnage s’ajoute un supplément de magie. Les niveaux 5 et 10 coûtent chacun 30 points de plus, puis les suppléments passent à 75, 135 et 210 points.">Add the magic surcharge to the character cost. Levels 5 and 10 each add 30 points, followed by 75, 135 and 210 points.</p>
@@ -187,7 +233,7 @@ th:first-child{text-align:left}
 <div class="result" id="wizResult"></div>
 <div class="scroll"><table class="heroTable"><thead><tr><th data-fr="Niveau">Level</th><th data-fr="Magie">Magic</th><th data-fr="Personnage">Character</th><th data-fr="Supplément">Surcharge</th><th data-fr="Calculé">Formula</th><th data-fr="Publié">Published</th><th data-fr="Écart">Gap</th><th data-fr="Héros publié + magie">Published hero + magic</th><th>Zhu UPS 2E</th></tr></thead><tbody id="wizPrices"></tbody></table></div>
 <p class="fine" data-fr="Écart = sorcier publié − calculé. La colonne Héros utilise le prix publié de même espèce et de même niveau, indépendamment de la base sélectionnée. Zhu estime le profil seul, sans magie ni bonus à l’unité.">Gap = published wizard minus formula. The hero column uses the published price for the same species and level regardless of the chosen base. Zhu estimates stats alone, without magic or unit bonuses.</p>
-<div id="wizFit"></div>
+<button id="wizBase" data-fr="Croiser les prix de base">Compare base prices</button><div id="wizFit"></div>
 <div class="filters" id="wizLinks"></div>
 <details><summary data-fr="Caractéristiques et progressions du sorcier">Wizard stats and advances</summary>
 <div class="scroll"><table id="wizStats" class="heroTable"></table></div><p id="wizDiff"></p>
@@ -216,7 +262,7 @@ th:first-child{text-align:left}
 <p data-fr="Chaque ligne donne les bonus cumulés depuis le profil de base. Le niveau indique leur somme avant plafonnement des caractéristiques.">Each row shows cumulative bonuses over the base profile. The level is their sum before stat caps.</p>
 <div class="scroll"><table class="heroTable" id="advanceGrid"></table></div></details>
 <p class="fine" data-fr="La première valeur est plafonnée à 10. Dans 10+3, le +3 s’applique à l’unité commandée. Les valeurs en orange diffèrent de la progression standard.">The first value is capped at 10. In 10+3, the +3 applies to the led unit. Amber cells differ from standard advances.</p>
-<button id="wizJump" hidden data-fr="Comparer les sorciers">Compare wizards</button><div id="heroLinks" class="filters"></div>
+<button id="heroBase" data-fr="Croiser les prix de base">Compare base prices</button> <button id="wizJump" hidden data-fr="Comparer les sorciers">Compare wizards</button><div id="heroLinks" class="filters"></div>
 <h2 data-fr="Vérification sur toutes les espèces">Check across all species</h2>
 <p data-fr="23 séries complètes et 115 prix testables. Les cinq héros morts-vivants sont consultables à part, faute de profil ordinaire de référence. Les sorciers sont exclus.">23 complete series and 115 testable prices. The five Undead Heroes are shown separately because no ordinary base is listed. Wizards are excluded.</p>
 <div id="heroAudit"></div>
@@ -1375,9 +1421,199 @@ function showWizards(){
 byId('wizCandidate').onchange=wpick.onchange=wmode.onchange=winput.oninput=drawWizard;
 byId('wizJump').onclick=()=>{showWizards();wpick.value=hpick.value;wmode.value=hsource.value==='table'?'table':'base';location.hash='wizards'};
 
+// The 239 net prices in this revision are all >10. Each inverse image is (lo, hi].
+function inverseBound(price,lv){
+ const divisor=1+lv;
+ if(price>=10*divisor)return {num:price-10*lv,den:1,value:price-10*lv};
+ let x=price,y=divisor;
+ while(y)[x,y]=[y,x%y];
+ return {num:price/x,den:divisor/x,value:price/divisor};
+}
+function costRanges(lines){
+ if(!lines.length)return null;
+ const edges=[...new Map(lines.flatMap(r=>[r.lo,r.hi]).map(b=>[b.value,b])).values()].sort((a,b)=>a.value-b.value);
+ let best=0,ranges=[];
+ for(let i=1;i<edges.length;i++){
+  const lo=edges[i-1],hi=edges[i];
+  const count=lines.filter(r=>r.lo.value<hi.value&&hi.value<=r.hi.value).length;
+  if(count<best)continue;
+  if(count>best){best=count;ranges=[]}
+  ranges.push({lo,hi});
+ }
+ const halves=ranges.flatMap(({lo,hi})=>{
+  const result=[];
+  for(let n=Math.floor(2*lo.value)+1;n<=2*hi.value;n++)result.push(n/2);
+  return result;
+ });
+ return {lines,ranges,best,halves};
+}
+function hitsFor(group,b){
+ if(!Number.isFinite(b))return null;
+ return group.lines.filter(r=>heroCost(b,r.lv)+r.fee===r.price).length;
+}
+function makeSeries(name){
+ const hero=heroSeries.find(x=>x.name===name),wiz=wizardSeries.find(x=>x.name===name),src=hero||wiz;
+ function priceLine(type,row,i){
+  const lv=heroLevel(i),fee=type==='w'?magicCosts[i][2]:0,price=Number(row.at(-1)),net=price-fee;
+  if(!Number.isInteger(net)||net<=10)throw Error('Unsupported character price');
+  return {lv,fee,price,type,lo:inverseBound(net-1,lv),hi:inverseBound(net,lv)};
+ }
+ const h=(hero?.heroes||[]).map((r,i)=>priceLine('h',r,i)),w=(wiz?.rs||[]).map((r,i)=>priceLine('w',r,i));
+ const both=costRanges([...h,...w].sort((a,b)=>a.lv-b.lv)),heroes=costRanges(h),wizards=costRanges(w);
+ const z=src.stats?zhuScore(rawValue(src.stats.map(Number))).points:null;
+ return {name,hero,wiz,base:src.base,table:src.table,z,h:heroes,w:wizards,both,
+  split:!!(heroes&&wizards&&both.best<heroes.best+wizards.best)};
+}
+const baseSeries=[...new Set([...heroSeries,...wizardSeries].map(s=>s.name))].sort((a,b)=>a.localeCompare(b)).map(makeSeries);
+const bPick=byId('bPick'),bScope=byId('bScope'),bFilter=byId('bFilter'),bSearch=byId('bSearch');
+let trialBase=null,trialName='',trialScope='';
+const boundText=b=>b.den===1?String(b.num):b.num+'/'+b.den;
+const rangeText=({lo,hi})=>boundText(lo)+' < B ≤ '+boundText(hi);
+const rangesText=f=>f.ranges.map(rangeText).join(tr(' or ',' ou '));
+const matchText=(n,f)=>n==null?'—':n+'/'+f.lines.length;
+const bType=k=>k==='h'?tr('Hero','Héros'):tr('Wizard','Sorcier');
+function baseTable(parent,headings){
+ parent.replaceChildren();
+ const table=el(parent,'table');table.className='heroTable';
+ const head=el(el(table,'thead'),'tr');
+ headings.forEach(t=>el(head,'th',t));
+ return el(table,'tbody');
+}
+function drawTrial(s,f){
+ const b=trialBase,area=byId('bCompare');
+ area.replaceChildren();
+ const matches=hitsFor(f,b);
+ el(area,'b',tr('Tested base ','Base testée ')+pts(b)+' · '+matchText(matches,f)+tr(' matches',' concordances'));
+ if(s.z!=null)el(area,'span',' · '+tr('Difference from Zhu ','Écart avec Zhu ')+signedCost(b-s.z));
+ const rows=baseTable(byId('bPrices'),[tr('Type','Type'),tr('Level','Niveau'),tr('Magic','Magie'),tr('Published','Publié'),tr('Test','Test'),tr('Gap','Écart'),tr('Compatible base','Base compatible')]);
+ for(const x of f.lines){
+  const r=el(rows,'tr'),v=heroCost(b,x.lv)+x.fee;
+  el(r,'th',bType(x.type));el(r,'td',x.lv);el(r,'td',x.fee?signedCost(x.fee):'—');
+  el(r,'td',pts(x.price));el(r,'td',pts(v));
+  const cell=el(r,'td',signedCost(x.price-v));
+  if(v!==x.price)cell.className='mismatch';
+  el(r,'td',rangeText(x));
+ }
+}
+function drawBases(){
+ const s=baseSeries.find(r=>r.name===bPick.value),f=s[bScope.value];
+ if(!f)return;
+ const info=byId('bContext'),top=byId('bTop'),tests=byId('bTests'),links=byId('bLinks');
+ [info,top,tests,links].forEach(n=>n.replaceChildren());
+ const notes={
+  Ogre:['Heroes fit 40 pts. The only wizard fits 38 pts. No single base fits both.','Les héros concordent avec 40 pts. Le seul sorcier concorde avec 38 pts. Aucune base ne satisfait les deux.'],
+  Fimir:['Dirach and Meargh only. Fimm warriors have a separate entry.','Dirach et Meargh uniquement. Les guerriers Fimm ont leur propre entrée.'],
+  'Fimir-Fimm':['Fimm warriors only. See Fimir for Dirach and Meargh.','Guerriers Fimm uniquement. Voir Fimir pour les Dirach et Meargh.'],
+  'Chaos Sorcerer':['The rules use the ordinary human base.','La règle utilise la base humaine ordinaire.'],
+  Were:['Wolf-man form only.','Forme de loup-garou uniquement.'],
+  Skaven:['At level 5, both prices exceed the formula by 1 pt with a 4.5 pt base.','Au niveau 5, les deux prix dépassent la formule de 1 pt avec une base de 4,5 pts.']
+ };
+ info.textContent=notes[s.name]?tr(...notes[s.name]):'';
+ if(s.z==null)el(info,'span',tr(' No confirmed ordinary profile for a Zhu comparison.',' Aucun profil ordinaire confirmé pour comparer avec Zhu.'));
+ el(top,'span',rangesText(f));el(top,'b',matchText(f.best,f)+tr(' prices explained',' prix expliqués'));
+ if(s.h&&s.w&&bScope.value==='both'){
+  for(const key of ['h','w'])el(top,'div',bType(key)+' · '+rangesText(s[key])+' · '+matchText(s[key].best,s[key]));
+ }
+ const candidates=new Map();
+ function add(b,label){
+  if(Number.isFinite(b))candidates.set(b,[...(candidates.get(b)||[]),label]);
+ }
+ add(s.table,tr('Table','Tableau'));add(s.base,tr('Bestiary','Bestiaire'));add(s.z,'Zhu');
+ for(const b of f.halves)add(b,'★');
+ for(const r of f.ranges)if(!f.halves.some(b=>r.lo.value<b&&b<=r.hi.value))add(r.hi.value,'★');
+ if(s.name!==trialName||bScope.value!==trialScope||!candidates.has(trialBase)){
+  trialBase=[...candidates.keys()].find(b=>hitsFor(f,b)===f.best);
+  trialName=s.name;trialScope=bScope.value;
+ }
+ for(const [b,tags] of candidates){
+  const button=el(tests,'button',tags.join(' · ')+' '+pts(b)+' · '+matchText(hitsFor(f,b),f));
+  button.setAttribute('aria-pressed',String(trialBase===b));
+  button.onclick=()=>{trialBase=b;drawBases()};
+ }
+ drawTrial(s,f);
+ if(s.hero){
+  el(links,'button',tr('Open heroes','Ouvrir les héros')).onclick=()=>{showHeroes();hpick.value=s.name;hsource.value='manual';hmanual.value=trialBase;location.hash='heroes'};
+  heroLink(links,tr('Hero prices','Prix des héros'),chapters[s.hero.ch],s.hero.line,s.hero.end);
+ }
+ if(s.wiz){
+  el(links,'button',tr('Open wizards','Ouvrir les sorciers')).onclick=()=>{showWizards();wpick.value=s.name;wmode.value='manual';winput.value=trialBase;location.hash='wizards'};
+  heroLink(links,tr('Wizard prices','Prix des sorciers'),chapters[s.wiz.ch],s.wiz.start,s.wiz.end);
+ }
+ const line=s.hero?.tableLine||s.wiz?.line;
+ if(line)heroLink(links,tr('Base table','Tableau des bases'),chapters[0],line);
+ heroLink(links,tr('Formula','Formule'),'character-models',63,71);
+ heroLink(links,tr('Magic','Magie'),'magic-rules',56,68);
+}
+function gridBases(){
+ const key=bScope.value,all=baseSeries.filter(s=>s[key]),q=bSearch.value.trim().toLowerCase();
+ const totals=byId('bCounts');totals.replaceChildren();
+ const sum=fn=>all.reduce((a,s)=>a+fn(s[key]),0);
+ for(const [v,t] of [[all.length,tr('Series','Séries')],[sum(f=>+(f.best===f.lines.length)),tr('All prices explained','Tous les prix expliqués')],[sum(f=>f.best)+' / '+sum(f=>f.lines.length),tr('Prices explained','Prix expliqués')]]){
+  const box=el(totals,'div');el(box,'b',v);el(box,'span',t);
+ }
+ const tbody=baseTable(byId('bGrid'),[tr('Series','Série'),tr('Table','Tableau'),tr('Bestiary','Bestiaire'),tr('Best bases · ½ pt','Bases optimales · ½ pt'),tr('Best fit','Accord'),'Zhu UPS 2E',tr('Zhu test','Test Zhu')]);
+ let count=0;
+ for(const s of all){
+  const f=s[key],z=hitsFor(f,s.z);
+  if(!s.name.toLowerCase().includes(q))continue;
+  if(({partial:f.lines.length===f.best,split:!s.split,zhu:z!==f.best,missing:s.z!=null})[bFilter.value])continue;
+  count++;
+  const r=el(tbody,'tr');
+  const btn=el(el(r,'th'),'button',s.name);
+  btn.onclick=()=>{bPick.value=s.name;drawBases();bPick.focus();bPick.scrollIntoView({block:'center'})};
+  el(r,'td',pts(s.table));el(r,'td',pts(s.base));el(r,'td',f.halves.map(fmt).join(' / ')||rangesText(f));
+  const cell=el(r,'td',matchText(f.best,f));if(f.best!==f.lines.length)cell.className='mismatch';
+  el(r,'td',pts(s.z));el(r,'td',matchText(z,f));
+ }
+ byId('bCount').textContent=count+' / '+all.length;
+}
+function showBases(){
+ if(!bScope.value)bScope.value='both';
+ const group=baseSeries.filter(s=>s[bScope.value]),name=bPick.value||'Ogre';
+ bPick.replaceChildren();for(const s of group)option(bPick,s.name,s.name);
+ bPick.value=group.some(s=>s.name===name)?name:group[0].name;
+ byId('splitFilter').disabled=bScope.value!=='both';
+ if(bScope.value!=='both'&&bFilter.value==='split')bFilter.value='all';
+ drawBases();gridBases();
+}
+bScope.onchange=showBases;bPick.onchange=drawBases;
+bFilter.onchange=bSearch.oninput=gridBases;
+function openBases(name){
+ bScope.value='both';showBases();bPick.value=name;location.hash='bases';
+}
+byId('heroBase').onclick=()=>openBases(hpick.value);
+byId('wizBase').onclick=()=>openBases(wpick.value);
+function baseCSV(){
+ const head=tr(
+  'Series|Type|Level|Published|Magic surcharge|Lower bound excluded|Upper bound included|Best half-point bases|Best matches|Rows|Table base|Bestiary base|Zhu base|Character price from Zhu|Source',
+  'Série|Type|Niveau|Publié|Supplément magique|Borne inférieure exclue|Borne supérieure incluse|Meilleures bases au demi-point|Prix expliqués|Lignes|Base tableau|Base bestiaire|Base Zhu|Prix du personnage avec Zhu|Source'
+ ).split('|');
+ const data=[head];
+ for(const s of baseSeries){
+  const f=s[bScope.value];if(!f)continue;
+  for(const x of f.lines){
+   const src=x.type==='h'?s.hero:s.wiz;
+   const start=x.type==='h'?src.line:src.start;
+   const ref=fixedRoot+chapters[src.ch]+'.md#L'+start+'-L'+src.end;
+   const bound=b=>b.den===1?b.num:'B '+(b===x.lo?'> ':'≤ ')+boundText(b);
+   data.push([s.name,bType(x.type),x.lv,x.price,x.fee,bound(x.lo),bound(x.hi),
+    f.halves.map(fmt).join(' | '),f.best,f.lines.length,s.table,s.base,s.z,
+    s.z==null?null:heroCost(s.z,x.lv)+x.fee,ref]);
+  }
+ }
+ const field=v=>'"'+(typeof v==='number'&&french()?String(v).replace('.',','):String(v??'')).replaceAll('"','""')+'"';
+ return '\ufeff'+data.map(row=>row.map(field).join(french()?';':',')).join('\r\n');
+}
+byId('exportBases').onclick=()=>{
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([baseCSV()],{type:'text/csv;charset=utf-8'}));
+ link.download='WFB3-bases-'+bScope.value+'-'+language.value+'.csv';
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+
 function showPage(){
- const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards'})[location.hash]||'calc';
- for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards']){
+ const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases'})[location.hash]||'calc';
+ for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards','bases']){
   byId(key).hidden=key!==id;
   document.querySelector('.tabs a[href="#'+(key==='calc'?'calculator':key==='bench'?'benchmark':key)+'"]')?.setAttribute('aria-current',key===id?'page':'false');
  }
@@ -1388,6 +1624,7 @@ function showPage(){
  if(id==='values')showCosts();
  if(id==='heroes')showHeroes();
  if(id==='wizards')showWizards();
+ if(id==='bases')showBases();
 }
 function el(parent,tag,value){
  const node=document.createElement(tag);
