@@ -130,14 +130,26 @@ th:first-child{text-align:left}
 #bases .fine{font-size:14px;color:#48524e}
 #bGrid thead th{position:sticky;top:0;z-index:1;background:#193c37}
 @media(max-width:600px){#bCounts div{padding:7px;font-size:13px}#bCounts b{font-size:18px}#bCounts{grid-template-columns:1fr 1fr 1.3fr}#bTop div{flex-basis:100%}}
+#scaleSummary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+#scaling .fine{font-size:14px;color:#48524e}
+#scaleExample,#scaleTwins .filters{margin-top:10px}
+#scaleTwins b{margin:0 6px 0 0}
+#scaleList button,#scaleScores button{background:transparent;color:#783426;font-weight:bold;border:0;text-align:left;padding:4px 8px;text-decoration:underline}
+#scaleScores [aria-pressed=true]{background:#193c37;color:white;text-decoration:none}
+#scaleScores tr:has([aria-pressed=true]) td{background:#dde7df;font-weight:bold}
+#scaleList thead th{position:sticky;top:0;z-index:1;background:#193c37}
+.labControls{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.labControls select{display:block;margin:4px 0}
+#fixedFactor{width:90px}
+@media(max-width:600px){#scaleSummary div{font-size:13px;padding:8px}#scaleSummary b{font-size:19px}.labControls label{flex:1 1 125px}}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.11</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
-<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
+<small>OLDHAMMER / WFB 2 + 3 · v0.12</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#scaling" data-fr="Multiplicateurs">Multipliers</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
 <section id="stats" aria-label="Characteristics and point adjustments"></section>
@@ -184,6 +196,43 @@ th:first-child{text-align:left}
 <p data-fr="Δ = prix du voisin dans le bestiaire moins celui de la fiche sélectionnée. L’écart inexpliqué retire l’effet estimé des caractéristiques en excluant les deux fiches du modèle. Il peut inclure plusieurs règles, des options et des erreurs du modèle. Les mots-clés comparent les textes, y compris les conditions et restrictions.">Δ = neighbour’s bestiary price minus the selected entry’s price. The unexplained amount subtracts the estimated stat effect with both profiles excluded from the fit. It can reflect multiple rules, options and model error. Keywords compare texts including conditions and restrictions.</p></details>
 </section>
 <div id="passages"></div>
+</section>
+<section id="scaling" hidden>
+<h2 data-fr="WFB3 · Arrondis et multiplicateurs">WFB3 · Rounding and multipliers</h2>
+<p data-fr="Le coût brut de Zhu suffit-il à retrouver les bases V3 ? Compare les méthodes, puis sélectionne un profil pour examiner le calcul.">Can Zhu’s raw score explain V3 base prices? Compare methods, then select a profile to inspect the calculation.</p>
+<div class="filters">
+<select id="scaleSample" aria-label="Sample / Échantillon">
+<option value="all" data-fr="Tous les profils comparables">All comparable profiles</option>
+<option value="full" data-fr="Séries entièrement concordantes">Fully consistent series</option>
+<option value="low" data-fr="Coût brut inférieur à 11">Raw cost below 11</option>
+<option value="high" data-fr="Coût brut à partir de 11">Raw cost from 11</option>
+</select>
+<select id="scaleChoice" aria-label="Method / Méthode"></select>
+</div>
+<details id="scaleLab"><summary data-fr="Tester une formule personnelle">Test a custom formula</summary>
+<div class="labControls">
+<label><span data-fr="Multiplicateur">Multiplier</span><select id="scaleFactor"><option value="zhu">Zhu UPS 2E</option><option value="classic">WFB2</option><option value="unit" data-fr="Aucun">None</option><option value="fixed" data-fr="Fixe">Fixed</option></select></label>
+<label id="fixedBox" hidden>× <input id="fixedFactor" type="number" step="any" min="0" required value="2"></label>
+<label><span data-fr="Arrondi avant">Round before</span><select id="scaleBefore" aria-label="Before / Avant"></select></label>
+<label><span data-fr="Arrondi après">Round after</span><select id="scaleAfter" aria-label="After / Après"></select></label>
+</div>
+<p class="fine" data-fr="Le coût brut détermine le multiplicateur avant tout arrondi. Ce test local laisse les calculateurs d’origine inchangés.">The raw cost selects the multiplier before rounding. This local test leaves the original calculators unchanged.</p>
+</details>
+<div id="scaleSummary" class="scores"></div>
+<p id="scaleMethod"></p>
+<div class="scroll" id="scaleScores"></div>
+<p class="fine" data-fr="Accord V3 = estimation dans un intervalle expliquant le maximum de tarifs de héros et de sorciers. Le tableau et le bestiaire sont testés séparément par égalité exacte. Chaque série compte une fois.">V3 fit means the estimate lies in an interval matching the most hero and wizard prices. Table and bestiary checks require exact equality. Each series counts once.</p>
+<h2 data-fr="Même coût brut, bases différentes">Same raw cost, different bases</h2>
+<div id="scaleTwins"></div>
+<h2 data-fr="Détail par profil">Profile breakdown</h2>
+<div class="filters"><select id="scalePick" aria-label="Profile / Profil"></select><button id="scaleJump" data-fr="Vérifier les niveaux">Check levels</button><button id="scaleExport" data-fr="Exporter la sélection CSV">Export sample CSV</button></div>
+<div class="result" id="scaleExample"></div>
+<p id="scaleRange"></p>
+<div class="scroll" id="scaleList"></div>
+<details><summary data-fr="Échantillon et limites">Sample and limits</summary>
+<p data-fr="25 séries issues de la transcription WFB3 ece153e. Quatre séries sans profil ordinaire sont exclues, ainsi que le sorcier du Chaos qui réutilise la base humaine. Les séries concordantes ont au moins une base commune à tous leurs tarifs.">25 series from WFB3 transcription ece153e. Four series lack an ordinary profile. Chaos Sorcerer reuses the human base and is also excluded. Consistent series have at least one base explaining every price.</p>
+<p data-fr="Le coût brut compare les douze caractéristiques au profil humain sans équipement ni règles spéciales. Le rapport base / brut est descriptif. Il ne prouve pas qu’un multiplicateur a été utilisé. Les variantes sont testées sur ce même échantillon, sans validation externe.">Raw cost compares twelve stats against a human without gear or special rules. Base divided by raw cost is descriptive and does not establish that a multiplier was used. Variants are tested on this same sample without external validation.</p>
+</details>
 </section>
 <section id="bases" hidden>
 <h2 data-fr="WFB3 · Retrouver les coûts de base">WFB3 · Reconstruct base prices</h2>
@@ -1611,9 +1660,148 @@ byId('exportBases').onclick=()=>{
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 };
 
+// Fixed 0.9 and 0.10 profile snapshots. Chaos Sorcerer explicitly reuses Human.
+const scaleData=baseSeries.filter(s=>s.z!=null&&s.name!=='Chaos Sorcerer').map(s=>{
+ const raw=rawValue((s.hero||s.wiz).stats.map(Number));
+ return {s,raw};
+}).sort((a,b)=>a.raw-b.raw||a.s.name.localeCompare(b.s.name));
+const scaleSample=byId('scaleSample'),scaleChoice=byId('scaleChoice'),scalePick=byId('scalePick');
+const rounding=[
+ ['None','Aucun',x=>x],['Up to ½','Au ½ supérieur',x=>Math.ceil(2*x)/2],
+ ['Nearest ½','Au ½ le plus proche',x=>Math.round(x*2)/2],
+ ['Up to 1','À l’entier supérieur',Math.ceil],['Nearest 1','À l’entier proche',Math.round],
+ ['Nearest 5','Au multiple de 5 proche',x=>Math.round(x/5)*5]
+];
+const scaleMethods=[
+ ['raw','Raw cost','Coût brut','No multiplier or rounding.','Sans multiplicateur ni arrondi.'],
+ ['classic','WFB2','WFB2','Original integer bands, then round up above 10. Values between bands retain ×1.','Tranches entières d’origine, puis arrondi supérieur au-dessus de 10. Les intervalles entre tranches restent à ×1.'],
+ ['zhu','Zhu UPS 2E','Zhu UPS 2E','Spreadsheet v001 P2. From 11, round up before multiplication.','Tableur v001 P2. À partir de 11, arrondir au supérieur avant multiplication.'],
+ ['half','Zhu → ½ ↑','Zhu → ½ ↑','Round the final Zhu cost up to the next half-point.','Arrondir le résultat de Zhu au demi-point supérieur.'],
+ ['late','Zhu × then 1 ↑','Zhu × puis 1 ↑','Apply the Zhu factor to the raw cost, then round up to a whole point.','Appliquer le facteur Zhu au brut, puis arrondir à l’entier supérieur.'],
+ ['lateHalf','Zhu × then ½ ↑','Zhu × puis ½ ↑','Apply the Zhu factor directly to the raw cost, then round up to a half-point.','Appliquer le facteur Zhu directement au brut, puis arrondir au demi-point supérieur.'],
+ ['custom','Custom test','Test personnel','Your current controls. Halfway cases round upwards.','Tes réglages actuels. Les égalités sont arrondies vers le haut.']
+];
+function scaleCalc(raw,id){
+ const z=zhuScore(raw),c=calculate(raw,false);
+ if(id==='classic')return c;
+ if(id==='zhu')return z;
+ let base=raw,factor=z.factor,round=x=>x;
+ if(id==='raw')factor=1;
+ if(id==='half'){base=z.base;round=rounding[1][2]}
+ if(id==='late')round=Math.ceil;
+ if(id==='lateHalf')round=rounding[1][2];
+ if(id==='custom'){
+  const input=byId('fixedFactor');
+  factor=({zhu:z.factor,classic:c.factor,unit:1,fixed:input.validity.valid?input.valueAsNumber:NaN})[byId('scaleFactor').value];
+  base=rounding[Number(byId('scaleBefore').value)][2](raw);
+  round=rounding[Number(byId('scaleAfter').value)][2];
+ }
+ return {base,factor,points:round(base*factor)};
+}
+function scaleRows(){
+ const mode=scaleSample.value;
+ return scaleData.filter(({s,raw})=>mode==='full'?s.both.best===s.both.lines.length:mode==='low'?raw<11:mode==='high'?raw>=11:true);
+}
+function scaleTest({s,raw},id){
+ const result=scaleCalc(raw,id),p=result.points;
+ const valid=Number.isFinite(p);
+ return {...result,valid,fit:valid&&s.both.ranges.some(({lo,hi})=>p>lo.value&&p<=hi.value),delta:valid?s.table-p:null};
+}
+function scaleSelection(target,entries,fallback){
+ const old=target.value;target.replaceChildren();
+ for(const [key,label] of entries)option(target,key,label);
+ target.value=entries.some(([key])=>key===old)?old:fallback;
+}
+function scaleStats(rows,id){
+ const tests=rows.map(r=>scaleTest(r,id));
+ if(!tests.every(t=>t.valid))return ['—','—','—'];
+ return [tests.filter(t=>t.fit).length,tests.filter(t=>t.delta===0).length,tests.filter((t,i)=>t.points===rows[i].s.base).length].map(n=>n+'/'+rows.length);
+}
+function scaleLine({s,raw}){
+ const x=scaleTest({s,raw},scaleChoice.value);
+ return [s.name,fmt(raw),fmt(x.base),Number.isFinite(x.factor)?'×'+fmt(x.factor):'—',pts(x.points),pts(s.table),pts(s.base),x.valid?signedCost(x.delta):'—',x.valid?(x.fit?tr('Yes','Oui'):tr('No','Non')):'—'];
+}
+function scaleHead(){
+ return [tr('Series','Série'),tr('Raw','Brut'),tr('Before ×','Avant ×'),tr('Factor','Facteur'),tr('Test','Test'),tr('Table','Tableau'),tr('Bestiary','Bestiaire'),tr('Table − test','Tableau − test'),tr('V3 fit','Accord V3')];
+}
+function inspectScale(){
+ const row=scaleData.find(r=>r.s.name===scalePick.value),{s,raw}=row;
+ const x=scaleTest(row,scaleChoice.value),box=byId('scaleExample');
+ box.replaceChildren();
+ const steps=fmt(raw)+(raw===x.base?'':' → '+fmt(x.base))+' × '+fmt(x.factor)+(x.base*x.factor===x.points?' = ':' → ')+pts(x.points);
+ el(box,'span',x.valid?steps:tr('Enter a valid factor.','Saisis un facteur valide.'));
+ el(box,'b',tr('Table ','Tableau ')+pts(s.table)+' · '+tr('Bestiary ','Bestiaire ')+pts(s.base));
+ byId('scaleRange').textContent=rangesText(s.both)+' · '+matchText(s.both.best,s.both)+tr(' prices · Table / raw ≈ ',' prix · Tableau / brut ≈ ')+fmt(+(s.table/raw).toFixed(3));
+}
+function selectScale(name){
+ scalePick.value=name;inspectScale();scalePick.focus();scalePick.scrollIntoView({block:'center'});
+}
+function drawScale(){
+ const rows=scaleRows(),id=scaleChoice.value;
+ byId('fixedBox').hidden=byId('scaleFactor').value!=='fixed';
+ const summary=byId('scaleSummary');summary.replaceChildren();
+ const titles=[tr('V3 fit','Accord V3'),tr('Exact table','Tableau exact'),tr('Exact bestiary','Bestiaire exact')];
+ scaleStats(rows,id).forEach((value,i)=>{
+  const box=el(summary,'div');el(box,'b',value);el(box,'span',titles[i]);
+ });
+ const method=scaleMethods.find(m=>m[0]===id);
+ byId('scaleMethod').textContent=tr(method[1],method[2])+' · '+tr(method[3],method[4]);
+ const scores=baseTable(byId('scaleScores'),[tr('Method','Méthode'),...titles]);
+ for(const [key,en,fr] of scaleMethods){
+  const line=el(scores,'tr');
+  const button=el(el(line,'th'),'button',tr(en,fr));
+  button.setAttribute('aria-pressed',String(key===id));
+  button.onclick=()=>{scaleChoice.value=key;scaleChoice.onchange()};
+  scaleStats(rows,key).forEach(x=>el(line,'td',x));
+ }
+ const twins=byId('scaleTwins');twins.replaceChildren();
+ for(const raw of new Set(rows.map(r=>r.raw))){
+  const peers=rows.filter(r=>r.raw===raw);
+  if(new Set(peers.map(r=>r.s.table)).size<2)continue;
+  const line=el(twins,'div');line.className='filters';el(line,'b',tr('Raw ','Brut ')+fmt(raw));
+  for(const {s} of peers)el(line,'button',s.name+' · '+pts(s.table)).onclick=()=>selectScale(s.name);
+ }
+ if(!twins.children.length)el(twins,'p',tr('No conflicting table prices in this sample.','Aucun tarif contradictoire dans cette sélection.'));
+ else el(twins,'p',tr('Figures are V3 table prices. A single function of raw cost cannot reproduce every price shown here.','Prix du tableau V3. Une formule fondée sur le seul coût brut ne peut pas retrouver tous ces prix.'));
+ scaleSelection(scalePick,rows.map(({s})=>[s.name,s.name]),rows.find(r=>r.raw===15.25)?.s.name||rows[0].s.name);
+ inspectScale();
+ const body=baseTable(byId('scaleList'),scaleHead());
+ for(const row of rows){
+  const line=el(body,'tr'),vals=scaleLine(row);
+  el(el(line,'th'),'button',vals[0]).onclick=()=>selectScale(vals[0]);
+  vals.slice(1).forEach((x,i)=>{const cell=el(line,'td',x);if(i===7&&x===tr('No','Non'))cell.className='mismatch'});
+ }
+}
+function showScale(){
+ scaleSelection(scaleChoice,scaleMethods.map(([id,en,fr])=>[id,tr(en,fr)]),'half');
+ for(const id of ['scaleBefore','scaleAfter'])scaleSelection(byId(id),rounding.map(([en,fr],i)=>[String(i),tr(en,fr)]),id==='scaleBefore'?'0':'1');
+ drawScale();
+}
+scaleSample.onchange=drawScale;
+scaleChoice.onchange=()=>{if(scaleChoice.value==='custom')byId('scaleLab').open=true;drawScale()};
+scalePick.onchange=inspectScale;
+for(const id of ['scaleBefore','scaleAfter','scaleFactor','fixedFactor'])byId(id).oninput=()=>{scaleChoice.value='custom';drawScale()};
+byId('scaleJump').onclick=()=>openBases(scalePick.value);
+function scaleCSV(){
+ const method=scaleMethods.find(m=>m[0]===scaleChoice.value);
+ const description=method[0]==='custom'?[tr(method[1],method[2]),byId('scaleFactor').value,...['scaleBefore','scaleAfter'].map(k=>tr(...rounding[+byId(k).value].slice(0,2)))].join(' · '):tr(method[1],method[2]);
+ const num=v=>Number.isFinite(v)?(french()?String(v).replace('.',','):String(v)):'';
+ const data=[[tr('Method','Méthode'),...scaleHead(),tr('Best intervals','Meilleurs intervalles')],...scaleRows().map(r=>{
+  const x=scaleTest(r,method[0]);
+  return [description,r.s.name,...[r.raw,x.base,x.factor,x.points,r.s.table,r.s.base,x.delta].map(num),x.valid?(x.fit?tr('Yes','Oui'):tr('No','Non')):'',rangesText(r.s.both)];
+ })];
+ return '\ufeff'+data.map(row=>row.map(x=>'"'+x.replaceAll('"','""')+'"').join(french()?';':',')).join('\r\n');
+}
+byId('scaleExport').onclick=()=>{
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([scaleCSV()],{type:'text/csv;charset=utf-8'}));
+ link.download='WFB3-'+scaleChoice.value+'-'+scaleSample.value+'-'+language.value+'.csv';
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+
 function showPage(){
- const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases'})[location.hash]||'calc';
- for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards','bases']){
+ const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases','#scaling':'scaling'})[location.hash]||'calc';
+ for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards','bases','scaling']){
   byId(key).hidden=key!==id;
   document.querySelector('.tabs a[href="#'+(key==='calc'?'calculator':key==='bench'?'benchmark':key)+'"]')?.setAttribute('aria-current',key===id?'page':'false');
  }
@@ -1625,6 +1813,7 @@ function showPage(){
  if(id==='heroes')showHeroes();
  if(id==='wizards')showWizards();
  if(id==='bases')showBases();
+ if(id==='scaling')showScale();
 }
 function el(parent,tag,value){
  const node=document.createElement(tag);
