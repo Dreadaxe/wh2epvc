@@ -85,13 +85,18 @@ th:first-child{text-align:left}
 .original{white-space:pre-wrap;overflow-wrap:anywhere;background:#fffcf3;padding:12px}
 #vstats{gap:4px;font-weight:bold}#wfb3 table{width:100%}#wfb3 td{white-space:nowrap}
 #validation{border-left:4px solid #883728;padding:8px 12px;background:#fffcf3}
+.badge{display:inline-block;font:600 12px system-ui;letter-spacing:0;padding:3px 8px;margin-left:8px;color:#23483f;background:#e0e8d7;border-radius:4px}
+#near,#fees{padding:4px 16px 14px;margin:16px 0;background:#fffcf3;border-top:3px solid #193c37}
+#pairs button{margin-top:12px}#pairs div{overflow-wrap:anywhere}#pairs summary{letter-spacing:0}
+#pairs details[open]{background:#f5efdf;padding:12px;margin:8px 0}
+#rules .filters select{min-width:0;flex:1 1 200px}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.6</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<small>OLDHAMMER / WFB 2 + 3 · v0.7</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
 <div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
@@ -129,12 +134,21 @@ th:first-child{text-align:left}
 <p data-fr="Régression ridge (λ = 2) sur le logarithme du coût du bestiaire, avec les 12 caractéristiques standardisées et 7 indicateurs binaires. Les variantes et conditions sont regroupées. Le modèle ignore les autres règles et les suppléments facultatifs. Des effets confondus peuvent même inverser le signe attendu.">Ridge regression (λ = 2) on log bestiary prices with 12 standardised stats and 7 binary flags. Variants and conditions are pooled. Other rules and optional upgrades are omitted. Confounding can even reverse the expected sign.</p>
 <p data-fr="Seuls les profils numériques avec prix sont retenus, hors socles collectifs, Élémental et Dragon à profil variable. Le calculateur utilise tout cet échantillon. Pour le test ci-dessous, chaque fiche est retirée avant d’estimer son coût. Écart = bestiaire − estimation avec règles.">Priced numeric profiles only, excluding collective bases, Elemental and variable Dragon. The calculator uses this full sample. Each row below is held out before estimating its price. Gap = bestiary minus estimate with rules.</p>
 <div class="scroll"><table><thead><tr><th>WFB3</th><th data-fr="Bestiaire">Bestiary</th><th data-fr="Profil seul">Stats only</th><th data-fr="Avec règles">With rules</th><th data-fr="Écart">Gap</th></tr></thead><tbody id="cv"></tbody></table></div></details>
+<div id="fees" hidden></div>
+<section id="near">
+<h2 data-fr="Profils proches">Nearby profiles</h2>
+<p data-fr="Les cinq profils les plus proches sont classés par distance (d) sur les 12 caractéristiques standardisées. Les écarts vont du profil sélectionné vers le voisin. Choisis une règle à comparer.">The five nearest profiles are ranked by distance (d) across 12 standardised stats. Differences run from the selected profile to its neighbour. Pick a rule to compare.</p>
+<select id="contrast" aria-label="Compare / Comparer"></select>
+<div id="pairs"></div>
+<details><summary data-fr="Comment lire les écarts ?">How to read differences</summary>
+<p data-fr="Δ = prix du voisin dans le bestiaire moins celui de la fiche sélectionnée. L’écart inexpliqué retire l’effet estimé des caractéristiques en excluant les deux fiches du modèle. Il peut inclure plusieurs règles, des options et des erreurs du modèle. Les mots-clés comparent les textes, y compris les conditions et restrictions.">Δ = neighbour’s bestiary price minus the selected entry’s price. The unexplained amount subtracts the estimated stat effect with both profiles excluded from the fit. It can reflect multiple rules, options and model error. Keywords compare texts including conditions and restrictions.</p></details>
+</section>
 <div id="passages"></div>
 </section>
 <section id="rules" hidden>
 <h2 data-fr="WFB3 · Index des règles">WFB3 · Rule index</h2>
 <p data-fr="Les mots-clés sont des titres éditoriaux. Survole ou ouvre un passage pour lire le texte anglais et vérifier les conditions. Une fiche peut décrire plusieurs variantes ou options.">Keywords are editorial labels. Hover or expand to read the English text and check conditions. One entry may cover multiple variants or options.</p>
-<select id="keyword" aria-label="Keyword / Mot-clé"></select><div id="matches"></div>
+<div class="filters"><select id="kind" aria-label="Category / Catégorie"></select><select id="keyword" aria-label="Keyword / Mot-clé"></select><select id="variant" aria-label="Variant / Variante"></select></div><div id="matches"></div>
 </section>
 <section id="bench" hidden>
 <h2 data-fr="Comparaison des coûts">Cost comparison</h2>
@@ -610,8 +624,8 @@ Griffon|large terror variable pierce contest
 Harpy|claw contest
 Hippogriff|large terror variable pierce contest mount
 Hydra|large terror scales5 profile breath bite pierce contest
-Jabberwock|fear stupid stomp pierce regen contest
-Manticore|large terror stomp pierce contest
+Jabberwock|fear stupid stomp+poison pierce regen contest
+Manticore|large terror stomp+poison pierce contest
 Wyvern|large aura variable pierce scales5 contest mount
 Demonic Familiar|mind bond energy demon special contest
 Greater Demon|mind wings aura demon special spells contest
@@ -629,7 +643,7 @@ function clauses(name,e){
   else if(parts.length)parts[parts.length-1]+='\n'+s;
   else parts.push(s);
  }
- return parts.map((body,i)=>({body:body.trim(),tags:(parts.length===keys.length?keys[i]:'review').split('+')}));
+ return parts.map((body,i)=>({name,fee:source==='Dragon'&&i===7&&body.includes('+50 points')?50:null,body:body.trim(),tags:(parts.length===keys.length?keys[i]:'review').split('+')}));
 }
 const features='fear pierce stupid immune forest poison antidote'.split(' ');
 const excluded=['Swarm','Snotling (base)','Elemental','Dragon'];
@@ -681,20 +695,136 @@ function option(s,key,title){const o=el(s,'option',title);o.value=key}
 function chooseV3(name){
  prepare();
  v.value=name;
+ byId('contrast').value='';
  const r=corpus.find(r=>r.name===name);
  selected=new Set(features.filter(k=>r?.tags.has(k)));
  draft=(r?.e.stats||profiles[0]).slice();
  drawV3();
 }
+const types={
+ base:['Intrinsic','Intrinsèque'], drawback:['Drawback','Désavantage'], paid:['Paid option','Option payante'],
+ roster:['Recruitment','Recrutement'], conditional:['Conditional','Conditionnel'], context:['Other / context','Autre / contexte']
+};
+function ruleType(k,p){
+ if(p.fee!=null)return 'paid';
+ if(p.name==='Cold One'&&k==='stupid')return 'conditional';
+ if(p.name==='Hydra'&&k==='scales5'||p.name==='Ogre'&&k==='mercenary'||p.name==='Mummy'&&k==='stupid'||p.name==='Cold One Warhound'&&k==='stupid')return 'conditional';
+ if('leader unit cult slayer contest assassin riding crew'.split(' ').includes(k))return 'roster';
+ if('stupid burn fire coward unstable daylight trip fall drunk animosity saga nomagic'.split(' ').includes(k))return 'drawback';
+ if('fear living aura terror scales4 scales5 scales6 pierce poison regen forest resolve immune antidote ether bite claw stomp wings gaze stone smell odour magical chill trunk tongue skin'.split(' ').includes(k))return 'base';
+ if('frenzy spells shape mount chaos mercenary control'.split(' ').includes(k))return 'conditional';
+ return 'context';
+}
+function parameter(k,p){
+ const n=p.name;
+ if(k==='pierce')return p.body.match(/reduced by -(\d+)/)?.[1];
+ if(k==='poison')return '+1';
+ if(k==='regen')return '4+';
+ if(k==='gaze')return '15″';
+ if(k==='terror')return n==='Dragon'?'+2 / +1':n==='Gorgon'?'+1 ?':'+1';
+ if(k==='aura')return ({Ghost:'6″',Spectre:'12″ +1',Wight:'12″ +1',Wraith:'12″ +2','Giant Spider':'6″',Wyvern:'6″ +1','Greater Demon':'12″ +3 / +2','Lesser Demon':'6″ +1 / —'})[n];
+ if(k==='wings'&&p.fee)return '+'+p.fee;
+ if(k==='mercenary'&&n==='Ogre')return '0';
+ return '';
+}
+function precise(k,p){
+ const x=parameter(k,p),n=p.name;
+ if(k==='special'&&n==='Troll')return tr('Regurgitate (ignores armour) · Thump (−3)','Régurgitation (ignore l’armure) · Coup puissant (−3)');
+ if(k==='fear'&&n==='Mummy')return tr('Fear · under 10 ft or living over 10 ft with Int 5+','Peur · moins de 10 pieds ou vivants de plus de 10 pieds avec Int 5+');
+ if(k==='scales5'&&n==='Hydra')return tagName(k)+tr(' · serpent body only',' · corps de serpent uniquement');
+ if(k==='poison')return tagName(k)+' ('+tr('S','F')+' +1)'+(n==='Manticore'?tr(' · tail',' · queue'):n==='Ghoul'?tr(' · unarmed',' · sans arme'):n==='Chimera'?tr(' · serpent bites and stings',' · morsures de serpent et dards'):'');
+ if(k==='pierce'&&x)return tagName(k)+' (−'+x+')';
+ if(k==='regen'&&n==='Troll'&&p.body.startsWith('4.'))return tagName(k)+tr(' · characters',' · personnages');
+ if(k==='regen')return tagName(k)+' (4+)'+tr(' · fire/acid exceptions',' · exceptions feu/acide');
+ if(k==='terror'||k==='aura'){
+  const scope=['Ghost','Wight','Wraith','Spectre'].includes(n)?tr('living, all sizes','vivants, toute taille'):['Dragon','Greater Demon','Lesser Demon'].includes(n)?tr('under 10 ft / larger','moins de 10 pieds / plus grands'):n==='Gorgon'?tr('ambiguous wording','formulation ambiguë'):tr('under 10 ft','moins de 10 pieds');
+  return tr('Fear','Peur')+' '+x+' · '+scope;
+ }
+ if(k==='wings'&&p.fee)return tagName(k)+' (+'+pts(p.fee)+')';
+ if(k==='mercenary'&&n==='Ogre')return tagName(k)+' (−1 '+tr('Ld','Cd')+' · 0 pt)';
+ if(k==='stupid'&&['Cold One','Mummy'].includes(n))return tagName(k)+tr(' · conditional',' · conditionnelle');
+ if(k==='stupid'&&n==='Cold One Warhound')return tagName(k)+tr(' · until first charge',' · jusqu’à la première charge');
+ return tagName(k)+(x?' ('+x+')':'');
+}
+function ruleLabels(r){
+ return new Set(r.parts.flatMap(p=>p.tags.map(k=>precise(k,p))));
+}
+function variantOf(r,k){
+ return [...new Set(r.parts.filter(p=>p.tags.includes(k)).map(p=>precise(k,p)))].join(' / ');
+}
+function neighbours(a,r,target){
+ const coords=x=>model.vec(x,new Set()).slice(1,13);
+ const origin=coords(a);
+ const different=target.startsWith('~'),key=different?target.slice(1):target;
+ return sample.filter(o=>o!==r&&(!target||(different?o.tags.has(key)&&variantOf(o,key)!==variantOf(r,key):o.tags.has(key)!==r.tags.has(key))))
+ .map(o=>({o,d:Math.hypot(...coords(o.e.stats).map((x,i)=>x-origin[i]))}))
+ .sort((a,b)=>a.d-b.d||a.o.name.localeCompare(b.o.name)).slice(0,5);
+}
+function showNeighbours(r,valid,original){
+ const root=byId('pairs'),select=byId('contrast'),wanted=select.value;
+ root.replaceChildren();select.replaceChildren();
+ option(select,'',tr('All nearby profiles','Tous les profils proches'));
+ if(original){
+  for(const k of r.tags)if(sample.some(o=>o.tags.has(k)&&variantOf(o,k)!==variantOf(r,k)))
+   option(select,'~'+k,tr('Other variant · ','Autre variante · ')+tagName(k));
+  for(const k of [...r.tags].filter(k=>sample.some(o=>!o.tags.has(k))).sort((a,b)=>tagName(a).localeCompare(tagName(b))))
+   option(select,k,tr('Without · ','Sans · ')+tagName(k));
+  for(const k of features.filter(k=>!r.tags.has(k)))option(select,k,tr('With · ','Avec · ')+tagName(k));
+  if([...select.children].some(o=>o.value===wanted))select.value=wanted;
+ }
+ select.disabled=!original;
+ if(!valid){el(root,'p',tr('Check your characteristics.','Vérifie tes caractéristiques.'));return}
+ if(!original)el(root,'p',tr('Edited, custom or excluded profile. Only stat differences and reference prices are shown.','Profil modifié, personnel ou hors échantillon. Seuls les écarts de caractéristiques et les prix de référence sont affichés.'));
+ const signed=n=>(n>0?'+':'')+pts(n);
+ function render(){
+  const list=el(root,'div');
+  const results=neighbours(draft,r,select.value);
+  if(!results.length)el(list,'p',tr('No qualifying profile.','Aucun profil correspondant.'));
+  results.forEach(({o,d},idx)=>{
+   const box=el(list,'details');box.open=idx===0;
+   const gap=original?o.e.points-r.e.points:null;
+   el(box,'summary',o.name+' · '+pts(o.e.points)+(original?' · Δ '+signed(gap):'')+' · d = '+fmt(+d.toFixed(2)));
+   const changes=o.e.stats.flatMap((x,i)=>x===draft[i]?[]:[stats[i][french()?1:0]+' '+draft[i]+' → '+x]);
+   el(box,'p',changes.join('  ·  ')||tr('Identical stats','Caractéristiques identiques'));
+   if(original){
+    const baseline=fit(sample.filter(q=>q!==r&&q!==o),[]);
+    const effect=estimate(baseline,o.e.stats,new Set())-estimate(baseline,draft,new Set());
+    el(box,'p',tr('Estimated stat difference ','Écart estimé des caractéristiques ')+signed(effect)+tr(' · Unexplained ',' · Inexpliqué ')+signed(gap-effect));
+    const a=ruleLabels(r),b=ruleLabels(o);
+    for(const [name,x,y] of [[r.name,a,b],[o.name,b,a]]){
+     const line=el(box,'div');el(line,'b',name+tr(' only · ',' uniquement · '));el(line,'span',[...x].filter(k=>!y.has(k)).join(', ')||'—');
+    }
+   }
+   el(box,'button',tr('Load ','Charger ')+o.name).onclick=()=>{chooseV3(o.name);v.focus();v.scrollIntoView({block:'center'})};
+  });
+ }
+ select.onchange=()=>{root.replaceChildren();render()};
+ render();
+}
+function optionPanel(r){
+ const root=byId('fees');root.replaceChildren();root.hidden=true;
+ if(!r)return;
+ const fees=(notes[r.name]||[]).filter(a=>a[4]>0).map(a=>[tr(a[0],a[1]),a[4],tr(a[2],a[3])]);
+ for(const p of r.parts)if(p.fee)fees.push([tagName('wings'),p.fee,p.body]);
+ if(!fees.length)return;
+ root.hidden=false;
+ el(root,'h2',tr('Paid options · original profile','Options payantes · profil d’origine'));
+ el(root,'p',tr('Each alternative uses the original bestiary price, subject to army list restrictions. These fees never enter either model.','Chaque option part du coût du bestiaire, sous réserve de la liste d’armée. Ces suppléments restent hors des deux modèles.'));
+ for(const [name,fee,body] of fees){
+  const item=el(root,'details');el(item,'summary',name+' · '+pts(r.e.points)+' + '+pts(fee)+' = '+pts(r.e.points+fee));el(item,'p',body);
+ }
+}
+
 function passage(parent,p){
- const d=el(parent,'details'),s=el(d,'summary',(p.body.match(/^\d+\. /)?.[0]||'')+p.tags.map(tagName).join(' · '));
+ const d=el(parent,'details'),s=el(d,'summary',(p.body.match(/^\d+\. /)?.[0]||'')+p.tags.map(k=>precise(k,p)).join(' · '));
  s.title=p.body;
+ const badge=el(s,'span',[...new Set(p.tags.map(k=>tr(...types[ruleType(k,p)])))].join(' / '));badge.className='badge';
  el(d,'div',p.body).className='original';
 }
 function drawV3(){
  prepare();
  const r=corpus.find(r=>r.name===v.value),a=byId('vstats'),b=byId('effects'),out=byId('passages');
- a.replaceChildren();b.replaceChildren();out.replaceChildren();
+ a.replaceChildren();b.replaceChildren();out.replaceChildren();optionPanel(r);
  stats.forEach(([en,fr],i)=>{
   const input=el(el(a,'label',tr(en,fr)),'input');
   input.type='number';input.min=0;input.max=10;input.required=true;input.value=draft[i];
@@ -713,6 +843,7 @@ function drawV3(){
  function score(){
   const valid=draft.every(Number.isFinite),n=valid?estimate(model,draft,selected):NaN;
   const unchanged=r&&draft.every((x,i)=>x===r.e.stats[i])&&features.every(k=>selected.has(k)===r.tags.has(k));
+  showNeighbours(r,valid,unchanged&&sample.includes(r));
   byId('vtotal').textContent='≈ '+pts(n);
   byId('vz').textContent='Zhu UPS 2E · '+pts(valid?zhuScore(rawValue(draft)).points:NaN);
   byId('published').textContent=r?r.name+' · '+tr('Original bestiary','Bestiaire d’origine')+' '+pts(r.e.points)+' · '+tr('Table','Tableau')+' '+pts(references[r.name])+(unchanged?'':' · '+tr('Modified','Modifié')):'';
@@ -751,30 +882,62 @@ byId('transfer').onclick=()=>{
  if(!fields.every(x=>x.validity.valid&&x.valueAsNumber<=10))return alert(tr('Use stats from 0 to 10.','Utilise des valeurs de 0 à 10.'));
  chooseV3('*');draft=fields.map(x=>x.valueAsNumber);location.hash='wfb3';
 };
+const kind=byId('kind'),variant=byId('variant');
 function showRules(){
  prepare();
+ const old=kind.value;
+ kind.replaceChildren();option(kind,'',tr('All categories','Toutes les catégories'));
+ for(const [k,pair] of Object.entries(types))option(kind,k,tr(...pair));
+ kind.value=old;
+ buildKeywords();
+}
+function accepts(k,p){return !kind.value||ruleType(k,p)===kind.value}
+function buildKeywords(){
  const key=ruleFilter.value||'regen';
  ruleFilter.replaceChildren();
- const keys=[...new Set(corpus.flatMap(r=>[...r.tags]))].sort((a,b)=>tagName(a).localeCompare(tagName(b)));
- for(const k of keys)option(ruleFilter,k,tagName(k)+' ('+corpus.filter(r=>r.tags.has(k)).length+')');
+ const keys=[...new Set(corpus.flatMap(r=>r.parts.flatMap(p=>p.tags.filter(k=>accepts(k,p)))))].sort((a,b)=>tagName(a).localeCompare(tagName(b)));
+ for(const k of keys)option(ruleFilter,k,tagName(k)+' ('+corpus.filter(r=>r.parts.some(p=>p.tags.includes(k)&&accepts(k,p))).length+')');
  ruleFilter.value=keys.includes(key)?key:keys[0];
+ buildVariants();
+}
+function relevant(p){
+ const k=ruleFilter.value;
+ return p.tags.includes(k)&&accepts(k,p);
+}
+function buildVariants(){
+ const old=variant.value,k=ruleFilter.value;
+ const values=[...new Set(corpus.flatMap(r=>r.parts.filter(relevant).map(p=>precise(k,p))))].sort();
+ variant.replaceChildren();option(variant,'',tr('All variants','Toutes les variantes'));
+ for(const value of values)option(variant,value,value);
+ variant.hidden=values.length<2;
+ variant.value=values.includes(old)?old:'';
  listRules();
 }
 function listRules(){
- const k=ruleFilter.value,out=byId('matches'),rows=corpus.filter(r=>r.tags.has(k));
+ const k=ruleFilter.value,out=byId('matches');
+ const matches=p=>relevant(p)&&(!variant.value||precise(k,p)===variant.value);
+ const rows=corpus.filter(r=>r.parts.some(matches));
  out.replaceChildren();
- const subset=sample.filter(r=>r.tags.has(k));
- const same=Object.keys(labels).filter(o=>o!==k&&subset.length&&sample.every(r=>r.tags.has(o)===r.tags.has(k)));
- el(out,'p',rows.length+tr(' entries · ',' fiches · ')+subset.length+tr(' in sample · ',' dans l’échantillon · ')+(features.includes(k)?tr('Modelled','Modélisé'):tr('No separate estimate','Sans estimation distincte')));
- if(same.length)el(out,'b',tr('Always paired in sample with ','Toujours associé dans l’échantillon à ')+same.map(tagName).join(', '));
+ const subset=sample.filter(r=>rows.includes(r));
+ const same=Object.keys(labels).filter(o=>o!==k&&subset.length&&sample.every(r=>rows.includes(r)===r.tags.has(o)));
+ el(out,'p',rows.length+tr(' entries · ',' fiches · ')+subset.length+tr(' in sample · ',' dans l’échantillon · ')+(features.includes(k)?tr('Modelled as a family only','Modélisé par famille uniquement'):tr('No separate estimate','Sans estimation distincte')));
+ if(same.length)el(out,'b',tr('Same sample as ','Même échantillon que ')+same.map(tagName).join(', '));
  for(const r of rows){
   const h=el(out,'h2',r.name+' · '+pts(r.e.points)+' · ');
   el(h,'a',r.e.page+' ↗').href=sourceRoot+r.e.chapter+'.md#L'+r.e.line;
   if(r.e.stats)el(out,'button',tr('Open in WFB3','Ouvrir en WFB3')).onclick=()=>{chooseV3(r.name);location.hash='wfb3'};
-  r.parts.filter(p=>p.tags.includes(k)).forEach(p=>passage(out,p));
+  r.parts.filter(matches).forEach(p=>passage(out,p));
+ }
+ if(kind.value==='paid'){
+  el(out,'h2',tr('Additional army list examples','Autres exemples de listes d’armée'));
+  for(const [name,items] of Object.entries(notes))for(const [en,fr,desc,description,fee] of items)if(fee>0){
+   const item=el(out,'details');el(item,'summary',name+' · '+tr(en,fr)+' +'+pts(fee));el(item,'p',tr(desc,description));
+  }
  }
 }
-ruleFilter.onchange=listRules;
+kind.onchange=buildKeywords;
+ruleFilter.onchange=buildVariants;
+variant.onchange=listRules;
 function showPage(){
  const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules'})[location.hash]||'calc';
  for(const key of ['calc','bench','wfb3','rules']){
@@ -805,7 +968,7 @@ function renderBook(){
   if(filter==='conflict'&&!conflict)continue;
   const profile=personal[name]||entry?.stats,rules=[...(notes[name]||[]),...(mine[name]||[]).map(([title,body,price],index)=>['★ '+title,'★ '+title,body,body,price,index])];
   if(filter==='rules'&&!rules.length&&!entry?.rules||filter==='stats'&&!profile||filter==='both'&&!published2[name])continue;
-  if(![name,entry?.rules||"",...clauses(name,entry).flatMap(p=>p.tags.flatMap(k=>labels[k])),...rules.flatMap(r=>r.slice(0,2))].join(' ').toLowerCase().includes(q))continue;
+  if(![name,entry?.rules||"",...clauses(name,entry).flatMap(p=>p.tags.flatMap(k=>[...labels[k],precise(k,p),precise(k,p).replaceAll("−","-")])),...rules.flatMap(r=>r.slice(0,2))].join(' ').toLowerCase().includes(q))continue;
   count++;
   const raw=profile?.reduce((v,x,i)=>v+(x-profiles[0][i])*weights[i],5);
   const z=profile?calculate(raw,true).points:null;
