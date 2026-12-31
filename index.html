@@ -150,14 +150,23 @@ th:first-child{text-align:left}
 #timing [aria-pressed=true]{background:#193c37;color:white}
 #timing .scroll button{font-size:14px;padding:4px 8px}
 @media(max-width:550px){.tInputs{font-size:13px;gap:6px;align-items:end}.tInputs label{min-width:0}}
+#mxScores{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+#mxGrid td{text-align:center;border:1px solid #e8dfcb}
+#mxGrid thead th{position:sticky;top:0;background:#193c37;z-index:2;min-width:130px;max-width:180px;white-space:normal;text-align:center;font-size:13px}
+#mxGrid thead th:first-child{left:0;z-index:3}
+#mxGrid .mxOn{background:#d6e5d7;color:#193c37;font-weight:bold}
+#mxGrid button{font-size:14px;padding:4px}
+#mxDetails details{padding:4px;border:0;white-space:normal;min-width:180px;max-width:400px}
+#mxDetails th{position:static}#mxDetails .original{font-weight:400;font-size:14px}
+#mxEquation{overflow-wrap:anywhere}#mxDetails summary{letter-spacing:0}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.13</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
-<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#scaling" data-fr="Multiplicateurs">Multipliers</a><a href="#timing" data-fr="Suppléments">Surcharges</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
+<small>OLDHAMMER / WFB 2 + 3 · v0.14</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#scaling" data-fr="Multiplicateurs">Multipliers</a><a href="#timing" data-fr="Suppléments">Surcharges</a><a href="#matrix" data-fr="Matrice">Matrix</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
 <section id="stats" aria-label="Characteristics and point adjustments"></section>
@@ -204,6 +213,28 @@ th:first-child{text-align:left}
 <p data-fr="Δ = prix du voisin dans le bestiaire moins celui de la fiche sélectionnée. L’écart inexpliqué retire l’effet estimé des caractéristiques en excluant les deux fiches du modèle. Il peut inclure plusieurs règles, des options et des erreurs du modèle. Les mots-clés comparent les textes, y compris les conditions et restrictions.">Δ = neighbour’s bestiary price minus the selected entry’s price. The unexplained amount subtracts the estimated stat effect with both profiles excluded from the fit. It can reflect multiple rules, options and model error. Keywords compare texts including conditions and restrictions.</p></details>
 </section>
 <div id="passages"></div>
+</section>
+<section id="matrix" hidden>
+<h2 data-fr="WFB3 · Matrice des règles">WFB3 · Rule matrix</h2>
+<p data-fr="Choisis une créature pour voir toutes ses règles indexées et les effets que le modèle peut estimer ensemble.">Choose a creature to see all its indexed rules and which effects the model can estimate together.</p>
+<div class="filters"><select id="mxPick" aria-label="Creature / Créature"></select><label><input id="mxCond" type="checkbox"> <span data-fr="Tester aussi les règles conditionnelles">Include conditional rules in test</span></label></div>
+<p id="mxRef"></p>
+<div class="result" id="mxSum"></div>
+<p id="mxEquation"></p>
+<div class="scroll" id="mxDetails"></div>
+<p data-fr="? = coût inconnu. — = hors calcul. Un zéro publié indique une inclusion explicite. Une estimation proche de zéro ne prouve pas la gratuité. n compte les profils du test. Les options restent séparées du coût de base. Ouvre un intitulé pour consulter le passage en anglais.">? = unknown cost. — = excluded. A published zero means explicitly included. A near-zero estimate does not establish a free rule. n counts test profiles. Options are separate from base cost. Open a label to read the English passage.</p>
+<h2 data-fr="Contrôle sur les profils retirés">Held-out profile checks</h2>
+<div id="mxScores" class="scores"></div>
+<p id="mxVerdict"></p>
+<details><summary data-fr="Méthode et exclusions">Method and exclusions</summary>
+<p data-fr="On ajuste simultanément les écarts entre le bestiaire et Zhu UPS 2E, en points après multiplication. Régression robuste de Huber (seuil 5 pts), pénalité ridge λ = 2, sans constante. Les signes sont libres. Les coefficients sont des associations expérimentales, pas des tarifs officiels.">Fit bestiary minus Zhu UPS 2E jointly in points after multiplication. Robust Huber regression (5 pt threshold), ridge penalty λ = 2, no intercept. Signs are unconstrained. Coefficients are experimental associations, not official prices.</p>
+<p data-fr="Une colonne est comptée une fois par profil. Les règles intrinsèques et désavantages présents sur au moins deux profils sont admissibles. Les colonnes toujours associées reçoivent un seul effet collectif. Les effets inconnus restent dans l’écart inexpliqué. Le test conditionnel suppose que la condition est remplie.">Each column counts once per profile. Intrinsic rules and drawbacks on at least two profiles qualify. Identical columns share one group effect. Unknown effects remain in the unexplained difference. The conditional test assumes conditions are met.</p>
+<p data-fr="Chaque prédiction de contrôle retire la fiche, reconstruit les groupes et réajuste les coefficients. En cas de groupe partiellement présent ou de règle devenue trop rare, aucun ajustement n’est appliqué pour cet effet. Les fiches sans profil numérique ou prix, les socles collectifs, le Dragon, l’Élémental, le Vampire, le Héros mort-vivant et les coûts Zhu non positifs sont exclus du test.">Each validation prediction removes one entry, rebuilds groups and refits coefficients. Partial groups and sparse rules receive no adjustment in that prediction. Exclusions include missing numeric profiles or prices, shared bases, Dragon, Elemental, Vampire, Undead Hero and non-positive Zhu scores.</p>
+</details>
+<h2 data-fr="Créatures × règles">Creatures × rules</h2>
+<div class="filters"><input type="search" id="mxSearch" placeholder="Rule or creature / Règle ou créature" aria-label="Search / Rechercher"><select id="mxCategory" aria-label="Category / Catégorie"></select><button id="mxExport" data-fr="CSV complet">Full CSV</button></div>
+<p id="mxCount"></p><div id="mxGrid" class="scroll"></div>
+<p data-fr="Les chiffres renvoient aux paragraphes de la fiche. ● indique une notice complémentaire. Une case vide signifie qu’aucun passage n’est indexé pour cette combinaison.">Numbers refer to source paragraphs. ● indicates an additional note. A blank cell means no passage indexed for that combination.</p>
 </section>
 <section id="timing" hidden>
 <h2 data-fr="WFB3 · Quand appliquer le coût des règles ?">WFB3 · When are rules priced?</h2>
@@ -1938,9 +1969,155 @@ tPick.onchange=byId('timingReset').onclick=resetTiming;
 tInputs.forEach(input=>input.oninput=tSim);
 byId('timingBase').onclick=()=>openBases(tPick.value);
 
+const mxPick=byId('mxPick'),mxCategory=byId('mxCategory'),mxSearch=byId('mxSearch');
+const mxTypes={...types,included:['Included · published','Inclus · publié'],neutral:['Assumed neutral','Supposé neutre']};
+let mx;
+function mxFit(rows,cols,conditional){
+ const groups=new Map();
+ for(const c of cols){
+  if(!['base','drawback'].includes(c.type)&&!(conditional&&c.type==='conditional'))continue;
+  const ids=rows.flatMap((r,i)=>r.cells.has(c)?[i]:[]);
+  if(ids.length<2)continue;
+  const key=ids.join(',');
+  if(!groups.has(key))groups.set(key,{ids,cols:[],value:0});
+  groups.get(key).cols.push(c);
+ }
+ const terms=[...groups.values()],res=rows.map(r=>r.price-r.z);
+ // Cyclic coordinate updates for iteratively reweighted least squares.
+ for(let step=0;step<120;step++){
+  const w=res.map(e=>Math.min(1,5/Math.max(1e-10,Math.abs(e))));
+  let change=0;
+  for(const t of terms){
+   let a=0,b=2;
+   for(const i of t.ids){a+=w[i]*(res[i]+t.value);b+=w[i]}
+   const delta=a/b-t.value;
+   t.value=a/b;
+   for(const i of t.ids)res[i]-=delta;
+   change=Math.max(change,Math.abs(delta));
+  }
+  if(change<1e-8)break;
+ }
+ return terms;
+}
+function mxTerms(terms,r){return terms.filter(t=>t.cols.every(c=>r.cells.has(c)))}
+function mxTotal(terms,r){return mxTerms(terms,r).reduce((a,t)=>a+t.value,r.z)}
+function mxBuild(){
+ prepare();
+ const columns=new Map(),rows=[];
+ for(const item of corpus){
+  const {name,e}=item,cells=new Map();
+  function add(label,type,p,fee=null,ref=null){
+   const key=type+'|'+label;
+   if(!columns.has(key))columns.set(key,{label,type});
+   const c=columns.get(key);
+   if(!cells.has(c))cells.set(c,{parts:[],fee,ref});
+   cells.get(c).parts.push(p);
+  }
+  const known={Dragon:{wings:0},Troll:{armour:3},Ogre:{mercenary:4},Ghoul:{gear:7},'Undead Hero':{mount:8}};
+  for(const p of item.parts)for(const k of p.tags){
+   const ref=citations[known[name]?.[k]];
+   let type=ruleType(k,p);
+   if(k==='contest'||k==='profile'||k==='inherit')type='neutral';
+   if(['hate','grudge','mist','missile','vision'].includes(k))type='base';
+   if(k==='nomagic')type='roster';
+   if(ref)type=ref[4]===0?'included':'paid';
+   const label=precise(k,p);
+   add(label,type,p,ref?.[4]??p.fee,ref);
+  }
+  const extra={Dragon:[2],Manticore:[1],'Snotling (base)':[5,6],Human:[17,13]};
+  for(const i of extra[name]||[]){
+   const ref=citations[i];add(tr(ref[2],ref[3]),ref[4]===0?'included':'paid',{body:tr(ref[5],ref[6])},ref[4],ref);
+  }
+  const z=e.stats?zhuScore(rawValue(e.stats)).points:null;
+  rows.push({name,e,cells,z,price:e.points,eligible:sample.includes(item)&&z>0&&!['Vampire','Undead Hero'].includes(name)});
+ }
+ const cols=[...columns.values()].sort((a,b)=>a.label.localeCompare(b.label)),training=rows.filter(r=>r.eligible),cond=byId('mxCond').checked;
+ const terms=mxFit(training,cols,cond);
+ for(const r of training)r.cv=mxTotal(mxFit(training.filter(o=>o!==r),cols,cond),r);
+ return {cols,rows,training,terms};
+}
+const mxRefs=cell=>cell?cell.parts.map(p=>p.body.match(/^(\d+)\./)?.[1]||'●').join(', '):'';
+function mxPrice(cell){
+ return typeof cell.fee==='string'?cell.fee:cell.fee!=null?signedCost(cell.fee):'?';
+}
+function mxAmount(x){return Math.abs(x)<.005?'≈ 0 pt':signedCost(x)}
+function mxDetail(){
+ const r=mx.rows.find(x=>x.name===mxPick.value),sum=byId('mxSum'),ref=byId('mxRef'),terms=mxTerms(mx.terms,r);
+ sum.replaceChildren();ref.replaceChildren();
+ heroLink(ref,r.name+' · '+r.e.page,r.e.chapter,r.e.line);
+ el(ref,'span',' · Zhu UPS '+pts(r.z)+tr(' · Bestiary ',' · Bestiaire ')+pts(r.price));
+ const pred=mxTotal(mx.terms,r);
+ if(r.eligible){
+  el(sum,'span',tr('Joint estimate · ','Estimation cumulée · ')+pts(pred));
+  el(sum,'b',tr('Unexplained · ','Inexpliqué · ')+signedCost(r.price-pred));
+ }else el(sum,'span',tr('Outside model sample','Hors échantillon'));
+ const expression=terms.map(t=>mxAmount(t.value)+' ('+t.cols.map(c=>c.label).join(' + ')+')');
+ byId('mxEquation').textContent=!r.eligible?'':tr('Zhu ','Zhu ')+pts(r.z)+' '+expression.join(' ')+' · '+tr('Held-out prediction ','Prédiction sans cette fiche ')+pts(r.cv);
+ const body=baseTable(byId('mxDetails'),[tr('Rule','Règle'),tr('Category','Catégorie'),'n',tr('Published','Publié'),tr('Estimate','Estimation')]);
+ const seen=new Set();
+ for(const [c,cell] of r.cells){
+  const row=el(body,'tr'),d=el(el(row,'th'),'details');
+  el(d,'summary',mxRefs(cell)+' · '+c.label);
+  for(const p of cell.parts)el(d,'div',p.body).className='original';
+  if(cell.ref)heroLink(d,tr('Cost source','Source du tarif'),cell.ref[0]===7?'special-troop-types':chapters[cell.ref[0]],cell.ref[1]);
+  el(row,'td',tr(...mxTypes[c.type]));
+  el(row,'td',mx.training.filter(x=>x.cells.has(c)).length);
+  el(row,'td',mxPrice(cell));
+  const term=terms.find(t=>t.cols.includes(c));
+  let amount='?';
+  if(cell.fee!=null||['roster','neutral','context'].includes(c.type))amount='—';
+  if(c.type==='neutral')amount=tr('Assumed neutral','Neutralité supposée');
+  if(r.eligible&&term){
+   amount=seen.has(term)?tr('Grouped','Groupé'):mxAmount(term.value)+(term.cols.length>1?tr(' group',' groupe'):'');
+   seen.add(term);
+  }
+  el(row,'td',amount);
+ }
+}
+function mxGrid(){
+ const q=mxSearch.value.trim().toLowerCase(),type=mxCategory.value;
+ const eligible=mx.cols.filter(c=>!type||type===c.type);
+ const rows=mx.rows.filter(r=>eligible.some(c=>r.cells.has(c)&&(r.name.toLowerCase().includes(q)||c.label.toLowerCase().includes(q))));
+ const cols=eligible.filter(c=>rows.some(r=>r.cells.has(c)&&(r.name.toLowerCase().includes(q)||c.label.toLowerCase().includes(q))));
+ byId('mxCount').textContent=rows.length+tr(' entries × ',' fiches × ')+cols.length+tr(' columns',' colonnes');
+ const body=baseTable(byId('mxGrid'),[tr('Creature','Créature'),...cols.map(c=>c.label+' · '+tr(...mxTypes[c.type]))]);
+ for(const r of rows){
+  const row=el(body,'tr');
+  el(el(row,'th'),'button',r.name).onclick=()=>{mxPick.value=r.name;mxDetail();mxPick.focus();mxPick.scrollIntoView({block:'center'})};
+  for(const c of cols){
+   const cell=r.cells.get(c),td=el(row,'td',mxRefs(cell));
+   if(cell){td.className='mxOn';td.title=c.label+' · '+cell.parts.map(p=>p.body).join('\n')}
+  }
+ }
+}
+function showMatrix(){
+ mx=mxBuild();
+ scaleSelection(mxPick,mx.rows.map(r=>[r.name,r.name]).sort((a,b)=>a[0].localeCompare(b[0])),'Troglodyte');
+ scaleSelection(mxCategory,[['',tr('All categories','Toutes les catégories')],...Object.entries(mxTypes).map(([k,v])=>[k,tr(...v)])],'');
+ const box=byId('mxScores');box.replaceChildren();
+ const error=k=>mx.training.reduce((s,r)=>s+Math.abs(r[k]-r.price),0)/mx.training.length;
+ for(const [n,t] of [[mx.training.length,tr('Test profiles','Profils testés')],[pts(error('z')),tr('Zhu · mean absolute error','Zhu · erreur absolue moyenne')],[pts(error('cv')),tr('Joint · mean absolute error','Cumul · erreur absolue moyenne')]]){
+  const b=el(box,'div');el(b,'b',n);el(b,'span',t);
+ }
+ byId('mxVerdict').textContent=mx.terms.length+tr(' joint coefficients. ',' coefficients ajustés ensemble. ')+(error('cv')<error('z')?tr('Lower average error in this sample.','Erreur moyenne plus faible sur cet échantillon.'):tr('No average improvement over Zhu.','Aucun gain moyen par rapport à Zhu.'));
+ const changes=mx.training.map(r=>Math.abs(r.cv-r.price)-Math.abs(r.z-r.price));
+ const better=changes.filter(d=>d< -1e-6).length,worse=changes.filter(d=>d>1e-6).length;
+ el(byId('mxVerdict'),'span',tr(' Smaller error on ',' Erreur réduite sur ')+better+tr(' profiles, larger on ',' profils, accrue sur ')+worse+tr(', unchanged on ', ', inchangée sur ')+(changes.length-better-worse)+'.');
+ mxDetail();mxGrid();
+}
+mxPick.onchange=mxDetail;mxCategory.onchange=mxSearch.oninput=mxGrid;byId('mxCond').onchange=showMatrix;
+function mxCSV(){
+ const data=[[tr('Creature','Créature'),...mx.cols.map(c=>c.label+' · '+tr(...mxTypes[c.type]))],...mx.rows.map(r=>[r.name,...mx.cols.map(c=>mxRefs(r.cells.get(c)))])];
+ return '\ufeff'+data.map(row=>row.map(x=>'"'+x.replaceAll('"','""')+'"').join(french()?';':',')).join('\r\n');
+}
+byId('mxExport').onclick=()=>{
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([mxCSV()],{type:'text/csv;charset=utf-8'}));
+ link.download='WFB3-matrix-'+language.value+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+
 function showPage(){
- const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases','#scaling':'scaling','#timing':'timing'})[location.hash]||'calc';
- for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards','bases','scaling','timing']){
+ const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases','#scaling':'scaling','#timing':'timing','#matrix':'matrix'})[location.hash]||'calc';
+ for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards','bases','scaling','timing','matrix']){
   byId(key).hidden=key!==id;
   document.querySelector('.tabs a[href="#'+(key==='calc'?'calculator':key==='bench'?'benchmark':key)+'"]')?.setAttribute('aria-current',key===id?'page':'false');
  }
@@ -1954,6 +2131,7 @@ function showPage(){
  if(id==='bases')showBases();
  if(id==='scaling')showScale();
  if(id==='timing')showTiming();
+ if(id==='matrix')showMatrix();
 }
 function el(parent,tag,value){
  const node=document.createElement(tag);
