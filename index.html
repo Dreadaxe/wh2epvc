@@ -159,13 +159,15 @@ th:first-child{text-align:left}
 #mxDetails details{padding:4px;border:0;white-space:normal;min-width:180px;max-width:400px}
 #mxDetails th{position:static}#mxDetails .original{font-weight:400;font-size:14px}
 #mxEquation{overflow-wrap:anywhere}#mxDetails summary{letter-spacing:0}
+.mxModes{margin-top:12px}#mxComparison th:first-child{white-space:normal;min-width:180px;max-width:320px}
+#mxComparison thead th{position:sticky;top:0;background:#193c37;z-index:2}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.14</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<small>OLDHAMMER / WFB 2 + 3 · v0.15</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
 <div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#scaling" data-fr="Multiplicateurs">Multipliers</a><a href="#timing" data-fr="Suppléments">Surcharges</a><a href="#matrix" data-fr="Matrice">Matrix</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
@@ -218,6 +220,7 @@ th:first-child{text-align:left}
 <h2 data-fr="WFB3 · Matrice des règles">WFB3 · Rule matrix</h2>
 <p data-fr="Choisis une créature pour voir toutes ses règles indexées et les effets que le modèle peut estimer ensemble.">Choose a creature to see all its indexed rules and which effects the model can estimate together.</p>
 <div class="filters"><select id="mxPick" aria-label="Creature / Créature"></select><label><input id="mxCond" type="checkbox"> <span data-fr="Tester aussi les règles conditionnelles">Include conditional rules in test</span></label></div>
+<div class="filters mxModes"><label for="mxMode" data-fr="Modèle affiché">Displayed model</label><select id="mxMode"><option value="constrained" data-fr="Contraint · v0.15">Constrained · v0.15</option><option value="free" data-fr="Libre · v0.14">Free · v0.14</option></select></div>
 <p id="mxRef"></p>
 <div class="result" id="mxSum"></div>
 <p id="mxEquation"></p>
@@ -226,8 +229,11 @@ th:first-child{text-align:left}
 <h2 data-fr="Contrôle sur les profils retirés">Held-out profile checks</h2>
 <div id="mxScores" class="scores"></div>
 <p id="mxVerdict"></p>
+<details open><summary data-fr="Comparer les coefficients en points">Compare coefficients in points</summary>
+<p data-fr="En orange, les coefficients modifiés. Les sauvegardes sont ajustées ensemble. Chaque degré ne repose que sur deux fiches. Une valeur bloquée à zéro ne signifie pas que la règle est gratuite.">Amber marks changed coefficients. Natural saves are fitted together. Each grade has only two entries. A value constrained to zero does not establish a free rule.</p>
+<div class="scroll" id="mxComparison"></div></details>
 <details><summary data-fr="Méthode et exclusions">Method and exclusions</summary>
-<p data-fr="On ajuste simultanément les écarts entre le bestiaire et Zhu UPS 2E, en points après multiplication. Régression robuste de Huber (seuil 5 pts), pénalité ridge λ = 2, sans constante. Les signes sont libres. Les coefficients sont des associations expérimentales, pas des tarifs officiels.">Fit bestiary minus Zhu UPS 2E jointly in points after multiplication. Robust Huber regression (5 pt threshold), ridge penalty λ = 2, no intercept. Signs are unconstrained. Coefficients are experimental associations, not official prices.</p>
+<p data-fr="On ajuste simultanément les écarts entre le bestiaire et Zhu UPS 2E, en points après multiplication. Régression robuste de Huber (seuil 5 pts), pénalité ridge λ = 2, sans constante. Le modèle contraint impose un effet positif ou nul aux avantages, négatif ou nul aux désavantages. Les groupes mixtes et les effets conditionnels de sens incertain restent libres. Les coûts publiés priment et sont exclus de la régression. Les coefficients sont des associations expérimentales, pas des tarifs officiels.">Fit bestiary minus Zhu UPS 2E jointly in points after multiplication. Robust Huber regression (5 pt threshold), ridge penalty λ = 2, no intercept. The constrained model keeps benefits non-negative and drawbacks non-positive. Mixed groups and ambiguous conditional effects remain free. Published fees take precedence and are excluded from the fit. Coefficients are experimental associations, not official prices.</p>
 <p data-fr="Une colonne est comptée une fois par profil. Les règles intrinsèques et désavantages présents sur au moins deux profils sont admissibles. Les colonnes toujours associées reçoivent un seul effet collectif. Les effets inconnus restent dans l’écart inexpliqué. Le test conditionnel suppose que la condition est remplie.">Each column counts once per profile. Intrinsic rules and drawbacks on at least two profiles qualify. Identical columns share one group effect. Unknown effects remain in the unexplained difference. The conditional test assumes conditions are met.</p>
 <p data-fr="Chaque prédiction de contrôle retire la fiche, reconstruit les groupes et réajuste les coefficients. En cas de groupe partiellement présent ou de règle devenue trop rare, aucun ajustement n’est appliqué pour cet effet. Les fiches sans profil numérique ou prix, les socles collectifs, le Dragon, l’Élémental, le Vampire, le Héros mort-vivant et les coûts Zhu non positifs sont exclus du test.">Each validation prediction removes one entry, rebuilds groups and refits coefficients. Partial groups and sparse rules receive no adjustment in that prediction. Exclusions include missing numeric profiles or prices, shared bases, Dragon, Elemental, Vampire, Undead Hero and non-positive Zhu scores.</p>
 </details>
@@ -1972,7 +1978,51 @@ byId('timingBase').onclick=()=>openBases(tPick.value);
 const mxPick=byId('mxPick'),mxCategory=byId('mxCategory'),mxSearch=byId('mxSearch');
 const mxTypes={...types,included:['Included · published','Inclus · publié'],neutral:['Assumed neutral','Supposé neutre']};
 let mx;
-function mxFit(rows,cols,conditional){
+function mxDirection(t){
+ const directions=t.cols.map(c=>c.type==='drawback'||c.code==='stupid'?-1:c.type==='base'?1:0);
+ return directions.every(x=>x===directions[0])?directions[0]:0;
+}
+function mxSave(t){
+ return t.cols.length===1&&/^scales[456]$/.test(t.cols[0].code)?Number(t.cols[0].code.slice(-1)):0;
+}
+// Euclidean projection onto 0 <= save6 <= save5 <= save4 by pooling adjacent violations.
+function mxProject(values,signs,saves){
+ const blocks=[];
+ for(const i of saves){
+  blocks.push({indices:[i],sum:values[i]});
+  while(blocks.length>1){
+   const b=blocks.at(-1),a=blocks.at(-2);
+   if(a.sum/a.indices.length<=b.sum/b.indices.length)break;
+   a.indices.push(...b.indices);a.sum+=b.sum;blocks.pop();
+  }
+ }
+ for(const b of blocks)for(const i of b.indices)values[i]=b.sum/b.indices.length;
+ for(let i=0;i<values.length;i++)if(signs[i]*values[i]<0)values[i]=0;
+}
+function mxSolve(terms,rows){
+ const signs=terms.map(mxDirection);
+ const saves=terms.map((_,i)=>i).filter(i=>mxSave(terms[i])).sort((i,j)=>mxSave(terms[j])-mxSave(terms[i]));
+ const counts=rows.map(()=>0);
+ for(const t of terms)for(const i of t.ids)counts[i]++;
+ // Upper bound on the Hessian by maximum absolute row sum of X'X + 2I.
+ const L=2+Math.max(0,...terms.map(t=>t.ids.reduce((s,i)=>s+counts[i],0)));
+ const err=rows.map(r=>r.z-r.price);
+ for(let step=0;step<1500;step++){
+  rows.forEach((r,i)=>err[i]=r.z-r.price);
+  for(const t of terms)for(const i of t.ids)err[i]+=t.value;
+  const next=terms.map(t=>{
+   let grad=2*t.value;
+   for(const i of t.ids)grad+=Math.min(5,Math.max(-5,err[i]));
+   return t.value-grad/L;
+  });
+  mxProject(next,signs,saves);
+  let move=0;
+  terms.forEach((t,i)=>{move=Math.max(move,Math.abs(t.value-next[i]));t.value=next[i]});
+  if(move<1e-9)return terms;
+ }
+ return terms;
+}
+function mxFit(rows,cols,conditional,constrain=false){
  const groups=new Map();
  for(const c of cols){
   if(!['base','drawback'].includes(c.type)&&!(conditional&&c.type==='conditional'))continue;
@@ -1983,6 +2033,7 @@ function mxFit(rows,cols,conditional){
   groups.get(key).cols.push(c);
  }
  const terms=[...groups.values()],res=rows.map(r=>r.price-r.z);
+ if(constrain)return mxSolve(terms,rows);
  // Cyclic coordinate updates for iteratively reweighted least squares.
  for(let step=0;step<120;step++){
   const w=res.map(e=>Math.min(1,5/Math.max(1e-10,Math.abs(e))));
@@ -2006,9 +2057,9 @@ function mxBuild(){
  const columns=new Map(),rows=[];
  for(const item of corpus){
   const {name,e}=item,cells=new Map();
-  function add(label,type,p,fee=null,ref=null){
+  function add(label,type,p,fee=null,ref=null,code=null){
    const key=type+'|'+label;
-   if(!columns.has(key))columns.set(key,{label,type});
+   if(!columns.has(key))columns.set(key,{label,type,code});
    const c=columns.get(key);
    if(!cells.has(c))cells.set(c,{parts:[],fee,ref});
    cells.get(c).parts.push(p);
@@ -2022,7 +2073,7 @@ function mxBuild(){
    if(k==='nomagic')type='roster';
    if(ref)type=ref[4]===0?'included':'paid';
    const label=precise(k,p);
-   add(label,type,p,ref?.[4]??p.fee,ref);
+   add(label,type,p,ref?.[4]??p.fee,ref,k);
   }
   const extra={Dragon:[2],Manticore:[1],'Snotling (base)':[5,6],Human:[17,13]};
   for(const i of extra[name]||[]){
@@ -2032,9 +2083,13 @@ function mxBuild(){
   rows.push({name,e,cells,z,price:e.points,eligible:sample.includes(item)&&z>0&&!['Vampire','Undead Hero'].includes(name)});
  }
  const cols=[...columns.values()].sort((a,b)=>a.label.localeCompare(b.label)),training=rows.filter(r=>r.eligible),cond=byId('mxCond').checked;
- const terms=mxFit(training,cols,cond);
- for(const r of training)r.cv=mxTotal(mxFit(training.filter(o=>o!==r),cols,cond),r);
- return {cols,rows,training,terms};
+ const free=mxFit(training,cols,cond),constrained=mxFit(training,cols,cond,true);
+ for(const r of training){
+  const others=training.filter(o=>o!==r);
+  r.free=mxTotal(mxFit(others,cols,cond),r);
+  r.constrained=mxTotal(mxFit(others,cols,cond,true),r);
+ }
+ return {cols,rows,training,free,constrained};
 }
 const mxRefs=cell=>cell?cell.parts.map(p=>p.body.match(/^(\d+)\./)?.[1]||'●').join(', '):'';
 function mxPrice(cell){
@@ -2090,13 +2145,31 @@ function mxGrid(){
   }
  }
 }
+function mxCompare(){
+ const body=baseTable(byId('mxComparison'),[tr('Rule or group','Règle ou groupe'),'n',tr('Constraint','Contrainte'),tr('Free','Libre'),tr('Constrained','Contraint')]);
+ const ordered=mx.constrained.map((t,i)=>({t,u:mx.free[i]})).sort((a,b)=>mxSave(b.t)-mxSave(a.t)||Math.abs(b.t.value-b.u.value)-Math.abs(a.t.value-a.u.value));
+ for(const {t,u} of ordered){
+  const line=el(body,'tr');
+  el(line,'th',t.cols.map(c=>c.label).join(' + '));el(line,'td',t.ids.length);
+  el(line,'td',mxSave(t)?'4+ ≥ 5+ ≥ 6+ ≥ 0':mxDirection(t)>0?'≥ 0':mxDirection(t)<0?'≤ 0':tr('Free','Libre'));
+  el(line,'td',mxAmount(u.value));const cell=el(line,'td',mxAmount(t.value));
+  if(Math.abs(t.value-u.value)>.005)cell.className='mismatch';
+ }
+}
 function showMatrix(){
  mx=mxBuild();
+ mxModeChange();
+}
+function mxModeChange(){
+ const mode=byId('mxMode').value||'constrained';
+ mx.terms=mx[mode];
+ for(const r of mx.training)r.cv=r[mode];
+ mxCompare();
  scaleSelection(mxPick,mx.rows.map(r=>[r.name,r.name]).sort((a,b)=>a[0].localeCompare(b[0])),'Troglodyte');
  scaleSelection(mxCategory,[['',tr('All categories','Toutes les catégories')],...Object.entries(mxTypes).map(([k,v])=>[k,tr(...v)])],'');
  const box=byId('mxScores');box.replaceChildren();
  const error=k=>mx.training.reduce((s,r)=>s+Math.abs(r[k]-r.price),0)/mx.training.length;
- for(const [n,t] of [[mx.training.length,tr('Test profiles','Profils testés')],[pts(error('z')),tr('Zhu · mean absolute error','Zhu · erreur absolue moyenne')],[pts(error('cv')),tr('Joint · mean absolute error','Cumul · erreur absolue moyenne')]]){
+ for(const [n,t] of [[mx.training.length,tr('Test profiles','Profils testés')],[pts(error('z')),tr('Zhu · mean absolute error','Zhu · erreur absolue moyenne')],[pts(error('free')),tr('Free · mean absolute error','Libre · erreur absolue moyenne')],[pts(error('constrained')),tr('Constrained · mean absolute error','Contraint · erreur absolue moyenne')]]){
   const b=el(box,'div');el(b,'b',n);el(b,'span',t);
  }
  byId('mxVerdict').textContent=mx.terms.length+tr(' joint coefficients. ',' coefficients ajustés ensemble. ')+(error('cv')<error('z')?tr('Lower average error in this sample.','Erreur moyenne plus faible sur cet échantillon.'):tr('No average improvement over Zhu.','Aucun gain moyen par rapport à Zhu.'));
@@ -2105,6 +2178,7 @@ function showMatrix(){
  el(byId('mxVerdict'),'span',tr(' Smaller error on ',' Erreur réduite sur ')+better+tr(' profiles, larger on ',' profils, accrue sur ')+worse+tr(', unchanged on ', ', inchangée sur ')+(changes.length-better-worse)+'.');
  mxDetail();mxGrid();
 }
+byId('mxMode').onchange=mxModeChange;
 mxPick.onchange=mxDetail;mxCategory.onchange=mxSearch.oninput=mxGrid;byId('mxCond').onchange=showMatrix;
 function mxCSV(){
  const data=[[tr('Creature','Créature'),...mx.cols.map(c=>c.label+' · '+tr(...mxTypes[c.type]))],...mx.rows.map(r=>[r.name,...mx.cols.map(c=>mxRefs(r.cells.get(c)))])];
