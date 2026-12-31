@@ -142,14 +142,22 @@ th:first-child{text-align:left}
 .labControls select{display:block;margin:4px 0}
 #fixedFactor{width:90px}
 @media(max-width:600px){#scaleSummary div{font-size:13px;padding:8px}#scaleSummary b{font-size:19px}.labControls label{flex:1 1 125px}}
+#timing .fine{font-size:14px}
+.threshold{padding:12px;background:#fffcf3;border-left:4px solid #883728}
+.tInputs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+#timingFocus{margin:12px 0;font-weight:bold}
+#timing .tGood{color:#174939;background:#d9ecdc;font-weight:bold}
+#timing [aria-pressed=true]{background:#193c37;color:white}
+#timing .scroll button{font-size:14px;padding:4px 8px}
+@media(max-width:550px){.tInputs{font-size:13px;gap:6px;align-items:end}.tInputs label{min-width:0}}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.12</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
-<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#scaling" data-fr="Multiplicateurs">Multipliers</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
+<small>OLDHAMMER / WFB 2 + 3 · v0.13</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#scaling" data-fr="Multiplicateurs">Multipliers</a><a href="#timing" data-fr="Suppléments">Surcharges</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
 <section id="stats" aria-label="Characteristics and point adjustments"></section>
@@ -196,6 +204,33 @@ th:first-child{text-align:left}
 <p data-fr="Δ = prix du voisin dans le bestiaire moins celui de la fiche sélectionnée. L’écart inexpliqué retire l’effet estimé des caractéristiques en excluant les deux fiches du modèle. Il peut inclure plusieurs règles, des options et des erreurs du modèle. Les mots-clés comparent les textes, y compris les conditions et restrictions.">Δ = neighbour’s bestiary price minus the selected entry’s price. The unexplained amount subtracts the estimated stat effect with both profiles excluded from the fit. It can reflect multiple rules, options and model error. Keywords compare texts including conditions and restrictions.</p></details>
 </section>
 <div id="passages"></div>
+</section>
+<section id="timing" hidden>
+<h2 data-fr="WFB3 · Quand appliquer le coût des règles ?">WFB3 · When are rules priced?</h2>
+<p data-fr="À coût brut égal (15,25), Zhu UPS 2E donne 32 points aux trois créatures. Chaque colonne indique l’ajustement nécessaire pour retrouver le prix du tableau V3.">At the same raw cost (15.25), Zhu UPS 2E gives all three creatures 32 points. Each column shows the adjustment needed to reproduce the V3 table price.</p>
+<div id="trioGrid" class="scroll"></div>
+<p class="threshold" data-fr="Le Centaure révèle un saut de prix. À 15,1 bruts, Zhu arrondit à 16 et multiplie par 1,5, soit 24. Au-delà, le prochain prix est 32. Aucun ajustement du brut seul ne donne 30.">The Centaur exposes a price jump. At 15.1 raw, Zhu rounds to 16 and multiplies by 1.5 for 24. Above that threshold the next price is 32. Adjusting the raw cost alone cannot produce 30.</p>
+<h2 data-fr="Tester une hypothèse">Test an adjustment</h2>
+<div class="filters"><select id="timingPick" aria-label="Creature / Créature"></select><button id="timingReset" data-fr="Rétablir les valeurs">Reset values</button><button id="timingBase" data-fr="Voir les bases V3">View V3 bases</button></div>
+<p id="timingRef"></p>
+<div class="tInputs">
+<label><span data-fr="Forfait après (pts)">Fixed after (pts)</span><input id="flatInput" type="number" step="any" required value="0"></label>
+<label><span data-fr="Proportion après (%)">Percentage after (%)</span><input id="pctInput" type="number" step="any" min="-100" required value="0"></label>
+<label><span data-fr="Ajout au brut (pts)">Raw adjustment (pts)</span><input id="rawInput" type="number" step="any" required value="0"></label>
+</div>
+<div class="scroll" id="timingSim" aria-live="polite"></div>
+<p class="fine" data-fr="Trois tests indépendants. Les écarts couvrent toutes les différences du profil avec Zhu. Aucun montant ne peut être attribué à une règle précise sur ce seul constat.">Three independent tests. Gaps cover all differences from Zhu. They cannot establish an individual rule price on their own.</p>
+<details><summary data-fr="Règles du profil et source">Profile rules and source</summary><div id="timingText"></div></details>
+<h2 data-fr="Vérification sur les autres profils">Checking against other profiles</h2>
+<p data-fr="Pour chaque famille, on retire une créature, on ajuste le coût sur les autres membres, puis on prédit le prix de la créature retirée. Plus l’erreur moyenne en points est basse, mieux la méthode fonctionne.">For each family, hold one creature out, fit the adjustment to the other members, then predict the omitted price. Lower mean absolute error in points is better.</p>
+<div class="scroll" id="timingTests"></div>
+<div id="timingFocus"></div>
+<div class="scroll" id="timingDetails"></div>
+<details><summary data-fr="Méthode et limites">Method and limitations</summary>
+<p data-fr="Les 25 séries comparables de l’onglet Multiplicateurs servent de départ. On teste les quatre mots-clés intrinsèques présents sur au moins trois profils. Une créature peut figurer dans plusieurs familles. Les variantes sont regroupées.">Start with the 25 comparable series in Multipliers. Test the four intrinsic keywords found on at least three profiles. Creatures may belong to multiple families. Variants are pooled.</p>
+<p data-fr="Chaque test minimise la somme des écarts absolus au tableau V3. Grille de −50 à +50 points par quart de point ou de −100 à +200 % par point de pourcentage. Les prix et bruts négatifs sont exclus. En cas d’égalité on privilégie l’ajustement le plus proche de zéro, puis le plus faible.">Each test minimises absolute differences from the V3 table. The grid runs from −50 to +50 points in quarter-point steps or −100 to +200% in one-percentage-point steps. Negative prices and raw costs are excluded. Ties favour the adjustment closest to zero, then the lower one.</p>
+<p data-fr="Le calcul avant multiplication réévalue le palier Zhu. Les deux autres tests ne font aucun arrondi supplémentaire. Ces petits groupes mêlent des règles différentes et ne permettent pas d’isoler une cause. Les calculateurs et les tarifs publiés restent inchangés.">The raw adjustment recalculates the Zhu band. The two other tests apply no extra rounding. Small groups mix different rules and cannot establish causation. Calculators and published prices remain unchanged.</p>
+</details>
 </section>
 <section id="scaling" hidden>
 <h2 data-fr="WFB3 · Arrondis et multiplicateurs">WFB3 · Rounding and multipliers</h2>
@@ -1799,9 +1834,113 @@ byId('scaleExport').onclick=()=>{
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 };
 
+const timingData=scaleData.map(({s,raw})=>{
+ const e=initial.entries[s.name],parts=clauses(s.name,e);
+ return {name:s.name,raw,z:s.z,target:s.table,e,parts,keys:new Set(parts.flatMap(p=>p.tags.filter(k=>ruleType(k,p)==='base')))};
+});
+const timingFamilies=[...new Set(timingData.flatMap(r=>[...r.keys]))].map(k=>({k,rows:timingData.filter(r=>r.keys.has(k))})).filter(g=>g.rows.length>=3);
+const tPick=byId('timingPick'),tInputs=['flatInput','pctInput','rawInput'].map(byId);
+function tNames(){return ['Zhu UPS',tr('Fixed','Forfait'),tr('Proportional','Proportionnel'),tr('Before ×','Avant ×')]}
+function tPrice(r,m,d){
+ if(!Number.isFinite(d))return NaN;
+ if(!m)return r.z;
+ if(m===3)return r.raw+d<0?NaN:zhuScore(r.raw+d).points;
+ const p=m===1?r.z+d:r.z*(1+d/100);
+ return p<0?NaN:p;
+}
+function tFit(train,m){
+ if(!m)return 0;
+ let best=Infinity,chosen=0;
+ for(let i=m===2?-100:-200;i<=200;i++){
+  const d=m===2?i:i/4;
+  const loss=train.reduce((a,r)=>a+Math.abs(tPrice(r,m,d)-r.target),0);
+  if(!Number.isFinite(loss))continue;
+  if(loss<best-1e-8||Math.abs(loss-best)<1e-8&&Math.abs(d)<Math.abs(chosen)){best=loss;chosen=d}
+ }
+ return chosen;
+}
+function tValidate(group){
+ const tests=group.rows.map(r=>{
+  const train=group.rows.filter(x=>x!==r);
+  return [0,1,2,3].map(m=>{
+   const d=tFit(train,m),p=tPrice(r,m,d);
+   return {d,p,error:Math.abs(r.target-p)};
+  });
+ });
+ return {tests,mean:[0,1,2,3].map(m=>tests.reduce((a,row)=>a+row[m].error,0)/tests.length)};
+}
+timingFamilies.forEach(g=>Object.assign(g,tValidate(g)));
+let chosenFamily=timingFamilies[0].k;
+function tAmount(m,d){return m===2?(d>0?'+':'')+fmt(+d.toFixed(3))+' %':signedCost(d)}
+function tOpen(r){
+ tPick.value=r.name;resetTiming();tPick.focus();tPick.scrollIntoView({block:'center'});
+}
+function tTable(id,titles){return baseTable(byId(id),titles)}
+function tSim(){
+ const r=timingData.find(x=>x.name===tPick.value);
+ const rows=tTable('timingSim',[tr('Test','Test'),tr('Calculation','Calcul'),tr('Price','Coût'),tr('V3 − test','V3 − test')]);
+ tInputs.forEach((input,i)=>{
+  const d=input.validity.valid?input.valueAsNumber:NaN,m=i+1,p=tPrice(r,m,d),row=el(rows,'tr');
+  el(row,'th',tNames()[m]);
+  if(!Number.isFinite(p)){el(row,'td',tr('Check adjustment','Vérifie la valeur')).colSpan=3;return}
+  const a=r.raw+d,z=zhuScore(a);
+  el(row,'td',m===3?fmt(a)+(a===z.base?'':' → '+fmt(z.base))+' × '+fmt(z.factor):m===2?fmt(r.z)+' × '+fmt(1+d/100):fmt(r.z)+(d<0?' − ':' + ')+fmt(Math.abs(d)));
+  el(row,'td',pts(p));const gap=r.target-p;
+  const cell=el(row,'td',signedCost(Math.abs(gap)<1e-8?0:gap));
+  if(Math.abs(gap)<1e-8)cell.className='tGood';
+ });
+}
+function resetTiming(){
+ const r=timingData.find(x=>x.name===tPick.value);
+ tInputs.forEach(el=>el.value=0);
+ byId('timingRef').textContent=tr('Raw ','Brut ')+fmt(r.raw)+' · Zhu '+pts(r.z)+' · WFB3 '+pts(r.target);
+ const box=byId('timingText');box.replaceChildren();
+ heroLink(box,r.name+' · '+r.e.page,r.e.chapter,r.e.line);
+ r.parts.forEach(p=>passage(box,p));tSim();
+}
+function timingResults(){
+ const list=tTable('timingTests',[tr('Rule family','Famille de règles'),'n',...tNames()]);
+ for(const g of timingFamilies){
+  const line=el(list,'tr'),btn=el(el(line,'th'),'button',tagName(g.k));
+  btn.setAttribute('aria-pressed',String(g.k===chosenFamily));
+  btn.onclick=()=>{chosenFamily=g.k;timingResults()};
+  el(line,'td',g.rows.length);
+  g.mean.forEach((v,i)=>{const cell=el(line,'td',pts(v));if(i&&v<g.mean[0]-1e-8)cell.className='tGood'});
+ }
+ const g=timingFamilies.find(x=>x.k===chosenFamily);
+ byId('timingFocus').textContent=tagName(g.k)+tr(' · Prediction (adjustment). Green means lower error than Zhu.',' · Prédiction (ajustement). En vert, erreur inférieure à Zhu.');
+ const rows=tTable('timingDetails',[tr('Held out','Profil retiré'),'WFB3',...tNames()]);
+ g.rows.forEach((r,i)=>{
+  const line=el(rows,'tr');el(el(line,'th'),'button',r.name).onclick=()=>tOpen(r);
+  el(line,'td',pts(r.target));
+  g.tests[i].forEach(({p,d,error},m)=>{
+   const cell=el(line,'td',pts(p)+(m?' ('+tAmount(m,d)+')':''));
+   if(error<g.tests[i][0].error-1e-8)cell.className='tGood';
+  });
+ });
+}
+function showTiming(){
+ const first=!tPick.value;
+ scaleSelection(tPick,timingData.map(r=>[r.name,r.name]),'Centaur');
+ const rows=tTable('trioGrid',[tr('Creature','Créature'),'WFB3',...tNames().slice(1)]);
+ for(const r of timingData.filter(x=>x.raw===15.25)){
+  const row=el(rows,'tr');el(el(row,'th'),'button',r.name).onclick=()=>tOpen(r);
+  el(row,'td',pts(r.target));el(row,'td',signedCost(r.target-r.z));el(row,'td',tAmount(2,100*(r.target/r.z-1)));
+  // Within the ×2 band (15.1, 20], the rounded raw value must equal half the target.
+  const hi=r.target/2,lo=Math.max(15.1,hi-1);
+  el(row,'td',hi>lo&&hi<=20?fmt(lo-r.raw)+' < Δ ≤ '+fmt(hi-r.raw):tr('Impossible','Impossible'));
+ }
+ const prev=tInputs.map(input=>input.value);resetTiming();
+ if(!first){tInputs.forEach((input,i)=>input.value=prev[i]);tSim()}
+ timingResults();
+}
+tPick.onchange=byId('timingReset').onclick=resetTiming;
+tInputs.forEach(input=>input.oninput=tSim);
+byId('timingBase').onclick=()=>openBases(tPick.value);
+
 function showPage(){
- const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases','#scaling':'scaling'})[location.hash]||'calc';
- for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards','bases','scaling']){
+ const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases','#scaling':'scaling','#timing':'timing'})[location.hash]||'calc';
+ for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards','bases','scaling','timing']){
   byId(key).hidden=key!==id;
   document.querySelector('.tabs a[href="#'+(key==='calc'?'calculator':key==='bench'?'benchmark':key)+'"]')?.setAttribute('aria-current',key===id?'page':'false');
  }
@@ -1814,6 +1953,7 @@ function showPage(){
  if(id==='wizards')showWizards();
  if(id==='bases')showBases();
  if(id==='scaling')showScale();
+ if(id==='timing')showTiming();
 }
 function el(parent,tag,value){
  const node=document.createElement(tag);
