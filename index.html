@@ -161,14 +161,17 @@ th:first-child{text-align:left}
 #mxEquation{overflow-wrap:anywhere}#mxDetails summary{letter-spacing:0}
 .mxModes{margin-top:12px}#mxComparison th:first-child{white-space:normal;min-width:180px;max-width:320px}
 #mxComparison thead th{position:sticky;top:0;background:#193c37;z-index:2}
+#ixScores{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+#interactions .fine{font-size:14px}#interactions button{font-size:14px;padding:5px}
+#interactions [aria-pressed=true]{background:#193c37;color:white}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.16</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
-<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#scaling" data-fr="Multiplicateurs">Multipliers</a><a href="#timing" data-fr="Suppléments">Surcharges</a><a href="#matrix" data-fr="Matrice">Matrix</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
+<small>OLDHAMMER / WFB 2 + 3 · v0.17</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#scaling" data-fr="Multiplicateurs">Multipliers</a><a href="#timing" data-fr="Suppléments">Surcharges</a><a href="#matrix" data-fr="Matrice">Matrix</a><a href="#interactions" data-fr="Interactions">Interactions</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
 <section id="stats" aria-label="Characteristics and point adjustments"></section>
@@ -215,6 +218,24 @@ th:first-child{text-align:left}
 <p data-fr="Δ = prix du voisin dans le bestiaire moins celui de la fiche sélectionnée. L’écart inexpliqué retire l’effet estimé des caractéristiques en excluant les deux fiches du modèle. Il peut inclure plusieurs règles, des options et des erreurs du modèle. Les mots-clés comparent les textes, y compris les conditions et restrictions.">Δ = neighbour’s bestiary price minus the selected entry’s price. The unexplained amount subtracts the estimated stat effect with both profiles excluded from the fit. It can reflect multiple rules, options and model error. Keywords compare texts including conditions and restrictions.</p></details>
 </section>
 <div id="passages"></div>
+</section>
+<section id="interactions" hidden>
+<h2 data-fr="WFB3 · Règles et caractéristiques">WFB3 · Rules and characteristics</h2>
+<p data-fr="Un supplément proportionnel aux caractéristiques prédit-il mieux le coût du bestiaire qu’un forfait ? Chaque fiche est retirée avant de prédire son prix.">Does a surcharge scaled by stats predict bestiary prices better than a flat charge? Each entry is held out before predicting its price.</p>
+<div id="ixScores" class="scores"></div>
+<p class="fine" data-fr="Erreur absolue moyenne en points sur les mêmes profils. La valeur la plus faible est préférable. Le modèle combiné active toutes les variations testables.">Mean absolute error in points on the same profiles. Lower is better. The combined model applies all testable variations.</p>
+<div class="scroll" id="ixTable"></div>
+<p class="fine" data-fr="Sélectionne une famille. Les deux erreurs portent uniquement sur les porteurs de la règle. Une même créature peut apparaître dans plusieurs lignes.">Select a family. Both errors cover only profiles with the rule. Creatures may appear in several rows.</p>
+<h2 id="ixName"></h2>
+<p id="ixNote"></p>
+<div id="ixRows" class="scroll"></div>
+<p id="ixDecision"></p>
+<details><summary data-fr="Méthode et limites">Method and limitations</summary>
+<p data-fr="Le forfait et le test utilisent le même modèle contraint sur les écarts au coût Zhu UPS 2E, sans les règles conditionnelles. Les degrés de sauvegarde 6+, 5+, 4+ valent respectivement 1, 2, 3 unités. La pénétration utilise la valeur absolue du malus. Ces regroupements distinguent le forfait de celui de la matrice v0.16.">Both tests use the same constrained model for differences from Zhu UPS 2E, without conditional rules. Saves of 6+, 5+, 4+ count as 1, 2, 3 units. Penetration uses the absolute penalty. This pooling differs from the v0.16 matrix.</p>
+<p data-fr="Le test multiplie les unités par la caractéristique indiquée. Chaque colonne testée est divisée par sa moyenne quadratique sur les porteurs de l’échantillon d’apprentissage. Les coefficients sont réajustés ensemble avec la même pénalité. Le tableau détaillé donne les prix totaux prédits sans la fiche, et non le tarif de la règle.">The test multiplies the units by the indicated stat. Each tested column is divided by its root mean square among training carriers. All coefficients are refitted jointly with the same penalty. Detailed predictions are held-out total prices, not rule prices.</p>
+<p data-fr="Il faut au moins trois porteurs et deux valeurs distinctes de la caractéristique pour tester une famille. Les petits groupes, les variantes et les règles associées limitent l’interprétation. Les calculateurs et les tarifs publiés ne sont pas modifiés.">Testing a family requires at least three carriers and two distinct stat values. Small samples, variants and co-occurring rules limit interpretation. Calculators and published prices remain unchanged.</p>
+</details>
+<a href="#matrix" data-fr="Ouvrir la matrice">Open rule matrix</a>
 </section>
 <section id="matrix" hidden>
 <h2 data-fr="WFB3 · Matrice des règles">WFB3 · Rule matrix</h2>
@@ -2015,16 +2036,16 @@ function mxSolve(terms,rows){
  const signs=terms.map(mxDirection);
  const saves=terms.map((_,i)=>i).filter(i=>mxSave(terms[i])).sort((i,j)=>mxSave(terms[j])-mxSave(terms[i]));
  const counts=rows.map(()=>0);
- for(const t of terms)for(const i of t.ids)counts[i]++;
+ for(const t of terms)for(const i of t.ids)counts[i]+=t.weights?.[i]??1;
  // Upper bound on the Hessian by maximum absolute row sum of X'X + 2I.
- const L=2+Math.max(0,...terms.map(t=>t.ids.reduce((s,i)=>s+counts[i],0)));
+ const L=2+Math.max(0,...terms.map(t=>t.ids.reduce((s,i)=>s+counts[i]*(t.weights?.[i]??1),0)));
  const err=rows.map(r=>r.z-r.price);
  for(let step=0;step<1500;step++){
   rows.forEach((r,i)=>err[i]=r.z-r.price);
-  for(const t of terms)for(const i of t.ids)err[i]+=t.value;
+  for(const t of terms)for(const i of t.ids)err[i]+=t.value*(t.weights?.[i]??1);
   const next=terms.map(t=>{
    let grad=2*t.value;
-   for(const i of t.ids)grad+=Math.min(5,Math.max(-5,err[i]));
+   for(const i of t.ids)grad+=Math.min(5,Math.max(-5,err[i]))*(t.weights?.[i]??1);
    return t.value-grad/L;
   });
   mxProject(next,signs,saves);
@@ -2034,7 +2055,7 @@ function mxSolve(terms,rows){
  }
  return terms;
 }
-function mxFit(rows,cols,conditional,constrain=false){
+function mxFit(rows,cols,conditional,constrain=false,designOnly=false){
  const groups=new Map();
  for(const c of cols){
   if(!['base','drawback'].includes(c.type)&&!(conditional&&c.type==='conditional'))continue;
@@ -2045,6 +2066,7 @@ function mxFit(rows,cols,conditional,constrain=false){
   groups.get(key).cols.push(c);
  }
  const terms=[...groups.values()],res=rows.map(r=>r.price-r.z);
+ if(designOnly)return terms;
  if(constrain)return mxSolve(terms,rows);
  // Cyclic coordinate updates for iteratively reweighted least squares.
  for(let step=0;step<120;step++){
@@ -2242,9 +2264,91 @@ byId('mxExport').onclick=()=>{
  link.download='WFB3-matrix-'+language.value+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 };
 
+const ixSpecs=[
+ ['save','Natural save × W × T','Sauvegarde naturelle × PV × E','One unit per save step, multiplied by Wounds and Toughness.','Une unité par palier de sauvegarde, multipliée par les PV et l’Endurance.'],
+ ['pierce','Armour penetration × A','Pénétration × A','The penalty is multiplied by Attacks.','Le malus en valeur absolue est multiplié par les Attaques.'],
+ ['poison','Poison × A','Poison × A','Attacks are a proxy. Some attacks may not deliver poison.','Les Attaques sont une approximation. Certaines attaques peuvent ne pas être empoisonnées.'],
+ ['fear','Fear × Zhu','Peur × Zhu','Fear against targets under 10 feet. Power is represented by the Zhu profile price.','Peur contre les cibles de moins de 10 pieds. La puissance est représentée par le prix Zhu du profil.'],
+ ['regen','Regeneration × W','Régénération × PV','One occurrence per creature, including character notes only once.','Une occurrence par créature, sans compter deux fois les notes de personnages.']
+];
+let ixCache,ixSelected='save';
+function ixKey(c){return c.type==='base'&&(/^scales[456]$/.test(c.code)?'save':ixSpecs.some(a=>a[0]===c.code)?c.code:null)}
+function ixProfile(r){
+ const x={};
+ for(const [c,cell] of r.cells){
+  const k=ixKey(c);if(!k||cell.fee!=null)continue;
+  const n=k==='save'?7-Number(c.code.at(-1)):k==='pierce'?Number(parameter(k,cell.parts[0])):1;
+  if(!n)continue;
+  const a=r.e.stats;
+  const stat=k==='save'?a[5]*a[4]:k==='fear'?r.z:k==='regen'?a[5]:a[7];
+  x[k]={n,stat};
+ }
+ return {...r,x};
+}
+function ixPredict(train,held,cols,keys,mode){
+ const terms=mxFit(train,cols,false,true,true);
+ for(const k of keys){
+  const ids=train.flatMap((r,i)=>r.x[k]?[i]:[]);
+  if(ids.length<2)continue;
+  const scaled=mode===k||mode==='all';
+  const unit=r=>r.x[k]?r.x[k].n*(scaled?r.x[k].stat:1):0;
+  const norm=Math.sqrt(ids.reduce((s,i)=>s+unit(train[i])**2,0)/ids.length);
+  if(!norm)continue;
+  terms.push({cols:[{type:'base',code:'ix'+k}],ids,value:0,weights:train.map(r=>unit(r)/norm),test:unit(held)/norm});
+ }
+ mxSolve(terms,train);
+ return terms.reduce((p,t)=>p+t.value*(t.test??Number(t.cols.every(c=>held.cells.has(c)))),held.z);
+}
+function ixBuild(){
+ const data=mxBuild(),rows=data.training.map(ixProfile);
+ const keys=ixSpecs.map(a=>a[0]).filter(k=>{
+  const members=rows.filter(r=>r.x[k]);
+  return members.length>=3&&new Set(members.map(r=>r.x[k].stat)).size>1;
+ });
+ const cols=data.cols.filter(c=>!keys.includes(ixKey(c)));
+ for(const r of rows){
+  const rest=rows.filter(o=>o!==r);
+  r.tests={};
+  for(const mode of ['flat','all',...keys.filter(k=>r.x[k])])r.tests[mode]=ixPredict(rest,r,cols,keys,mode);
+ }
+ return {rows,keys,book:records,lang:language.value};
+}
+const ixError=(rows,k)=>rows.reduce((s,r)=>s+Math.abs(r.tests[k]-r.price),0)/rows.length;
+function showInteractions(){
+ prepare();
+ if(!ixCache||ixCache.book!==records||ixCache.lang!==language.value)ixCache=ixBuild();
+ const {rows,keys}=ixCache,box=byId('ixScores');box.replaceChildren();
+ for(const [n,title] of [[rows.length,tr('Test profiles','Profils testés')],[pts(ixError(rows,'flat')),tr('Flat per unit','Forfait par unité')],[pts(ixError(rows,'all')),tr('Combined','Combiné')]]){
+  const b=el(box,'div');el(b,'b',n);el(b,'span',title);
+ }
+ const body=baseTable(byId('ixTable'),[tr('Family','Famille'),'n',tr('Flat error','Erreur forfait'),tr('Scaled error','Erreur variable'),tr('Change','Variation')]);
+ for(const [k,en,fr,note,frNote] of ixSpecs){
+  const group=rows.filter(r=>r.x[k]),ok=keys.includes(k),line=el(body,'tr');
+  const btn=el(el(line,'th'),'button',tr(en,fr));btn.setAttribute('aria-pressed',String(k===ixSelected));
+  btn.onclick=()=>{ixSelected=k;showInteractions()};
+  el(line,'td',group.length);
+  const a=ixError(group,'flat'),b=ok?ixError(group,k):NaN;
+  el(line,'td',ok?pts(a):'—');el(line,'td',pts(b));el(line,'td',ok?mxAmount(b-a):'—');
+  if(k!==ixSelected)continue;
+  byId('ixName').textContent=tr(en,fr);
+  byId('ixNote').textContent=tr(note,frNote);
+  const detail=baseTable(byId('ixRows'),[tr('Profile','Profil'),tr('Units','Unités'),tr('Factor','Facteur'),tr('Bestiary','Bestiaire'),tr('Flat','Forfait'),tr('Scaled','Variable'),tr('Combined','Combiné')]);
+  let wins=0,losses=0;
+  for(const r of group){
+   const row=el(detail,'tr');
+   el(el(row,'th'),'button',r.name).onclick=()=>{showMatrix();mxPick.value=r.name;location.hash='matrix'};
+   el(row,'td',r.x[k].n);el(row,'td','× '+fmt(r.x[k].stat));el(row,'td',pts(r.price));
+   el(row,'td',pts(r.tests.flat));el(row,'td',pts(r.tests[k]));el(row,'td',pts(r.tests.all));
+   const delta=Math.abs(r.tests[k]-r.price)-Math.abs(r.tests.flat-r.price);
+   if(delta< -1e-6)wins++;if(delta>1e-6)losses++;
+  }
+  byId('ixDecision').textContent=ok?tr('Lower error on ','Erreur réduite sur ')+wins+tr(' profiles, higher on ',' profils, accrue sur ')+losses+tr(', unchanged on ', ', inchangée sur ')+(group.length-wins-losses)+'.':tr('Insufficient data. No scaled charge estimated.','Données insuffisantes. Aucun supplément variable estimé.');
+ }
+}
+
 function showPage(){
- const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases','#scaling':'scaling','#timing':'timing','#matrix':'matrix'})[location.hash]||'calc';
- for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards','bases','scaling','timing','matrix']){
+ const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases','#scaling':'scaling','#timing':'timing','#matrix':'matrix','#interactions':'interactions'})[location.hash]||'calc';
+ for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards','bases','scaling','timing','matrix','interactions']){
   byId(key).hidden=key!==id;
   document.querySelector('.tabs a[href="#'+(key==='calc'?'calculator':key==='bench'?'benchmark':key)+'"]')?.setAttribute('aria-current',key===id?'page':'false');
  }
@@ -2259,6 +2363,7 @@ function showPage(){
  if(id==='scaling')showScale();
  if(id==='timing')showTiming();
  if(id==='matrix')showMatrix();
+ if(id==='interactions')showInteractions();
 }
 function el(parent,tag,value){
  const node=document.createElement(tag);
