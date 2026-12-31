@@ -174,7 +174,7 @@ th:first-child{text-align:left}
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.18</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<small>OLDHAMMER / WFB 2 + 3 · v0.19</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
 <div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#scaling" data-fr="Multiplicateurs">Multipliers</a><a href="#timing" data-fr="Suppléments">Surcharges</a><a href="#matrix" data-fr="Matrice">Matrix</a><a href="#interactions" data-fr="Interactions">Interactions</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
@@ -446,7 +446,7 @@ th:first-child{text-align:left}
 <div class="filters"><select id="kind" aria-label="Category / Catégorie"></select><select id="keyword" aria-label="Keyword / Mot-clé"></select><select id="variant" aria-label="Variant / Variante"></select></div><div id="matches"></div>
 </section>
 <section id="bench" hidden>
-<div class="filters"><a href="#benchmark" data-fr="Bestiaire">Bestiary</a> · <a href="#supplements" data-fr="Suppléments V3">V3 supplements</a> · <a href="#matrix" data-fr="Coûts estimés">Estimated costs</a></div>
+<div class="filters"><a href="#benchmark" data-fr="Bestiaire">Bestiary</a> · <a href="#supplements" data-fr="Suppléments V3">V3 supplements</a> · <a href="#latd">The Lost and the Damned</a> · <a href="#matrix" data-fr="Coûts estimés">Estimated costs</a></div>
 <div id="suppPanel" hidden>
 <h2 data-fr="Suppléments V3 · coûts et profils">V3 supplements · prices and profiles</h2>
 <p data-fr="Les coûts publiés concernent une option ou un barème. Les coûts déduits reposent sur une comparaison. Les prix groupés couvrent la figurine avec ses règles. Déplie chaque entrée pour vérifier la source et les limites.">Published charges cover an option or tariff. Derived costs come from comparisons. Bundled prices cover the model and its rules. Expand any entry to check evidence and limitations.</p>
@@ -456,7 +456,7 @@ th:first-child{text-align:left}
 <input type="search" id="supQ" placeholder="Poison, regen…" aria-label="Search / Rechercher">
 <button id="supClear" data-fr="Réinitialiser">Reset</button></div>
 <p id="supCount" aria-live="polite"></p>
-<div class="scroll" id="supList"></div>
+<div class="scroll" id="supList"></div><div id="latdNotes" hidden></div>
 <p data-fr="Les profils viennent de transcriptions. Les listes de Warhammer Armies sont des sources secondaires. Les mots-clés résument une sélection de règles. Les valeurs 10+3 et D6 restent telles quelles, sans estimation Zhu. Ces données ne modifient aucun calculateur.">Profiles use transcriptions. Warhammer Armies lists are secondary evidence. Keywords cover selected rules. Values of 10+3 and D6 are preserved without Zhu estimates. These entries do not change calculator results.</p>
 <h3 data-fr="Deux profils identiques, deux prix">Same profile, different prices</h3>
 <p id="supPair"></p>
@@ -2402,8 +2402,42 @@ const supData=[
  ['L','B','Nurglings','Nurglings',30,'Per base, up to nine models. Nurgle’s Rot and conditional frenzy.','Par socle de neuf figurines au maximum. Pourriture de Nurgle et frénésie conditionnelle.','19','4 3 3 3 3 3 4 3 7 6 7 7'],
  ['L','B','Beast of Nurgle','Bête de Nurgle',65,'D6 attacks, slime trail and Nurgle’s Rot.','1D6 attaques, traînée de bave et Pourriture de Nurgle.','20','3 3 0 3 5 3 3 D6 6 1 10 10']
 ];
+const latdTraits={
+ 'Great Unclean One':[
+ ['Magic','Magie','Seven random spells and D6 magic items.','Sept sorts aléatoires et 1D6 objets magiques.'],
+ ['Ten attacks','Dix attaques','Eight claws, a stomp and either a bite or a gore. A bite hit triggers a tongue attack at S4.','Huit griffes, un piétinement et une morsure ou un coup de corne. Une morsure qui touche déclenche une attaque de langue de F4.'],
+ ['Corrosion','Corrosion','A non-magical weapon that hits the daemon is destroyed on 5+ on a D6.','Une arme non magique qui touche le démon est détruite sur 5+ sur 1D6.']],
+ 'Plaguebearer':[
+ ['Magic','Magie','Each Plaguebearer adds one random level 1 spell to the unit.','Chaque Portepeste apporte un sort aléatoire de niveau 1 à son unité.'],
+ ['Horn','Corne','One horn and one weapon attack. Add one horn attack on the charge. All horn attacks get +1 to hit.','Une attaque de corne et une d’arme. Ajouter une attaque de corne en charge. Toutes les attaques de corne ont +1 pour toucher.'],
+ ['Cloud of flies','Nuage de mouches','The opponent suffers −1 to hit on all close combat attacks.','L’adversaire subit −1 pour toucher sur toutes ses attaques au corps à corps.'],
+ ['Plaguesword','Épée de peste','Wounding living targets can transmit plague. A random Chaos weapon can replace the sword.','Une blessure peut transmettre la peste à une cible vivante. Une arme du Chaos aléatoire peut remplacer l’épée.']],
+ 'Nurglings':[
+ ['Swarm','Nuée','One 40 × 40 mm base acts as a single model. It can attack to the front, flanks and rear.','Un socle de 40 × 40 mm compte comme une figurine. Il peut attaquer de face, de flanc et de dos.'],
+ ['Frenzy','Frénésie','Only against daemons and champions of Tzeentch.','Uniquement contre les démons et champions de Tzeentch.']],
+ 'Beast of Nurgle':[
+ ['Psychology','Psychologie','Fears fire-bearing troops and flaming missiles. Otherwise immune to psychology.','Craint les troupes portant du feu et les projectiles enflammés. Immunisée aux autres effets psychologiques.'],
+ ['Paralysis','Paralysie','D6 frontal attacks ignore armour. Roll one D6 per hit on each target. If the sum exceeds its Toughness, remove it as a casualty.','1D6 attaques frontales ignorent l’armure. Pour chaque cible, lancer 1D6 par touche. Si la somme dépasse son Endurance, retirer la victime comme perte.'],
+ ['Slime trail','Traînée de bave','The last 6″ of movement expose models touching the trail to Nurgle’s Rot.','Les figurines touchant la traînée des 6 derniers pouces parcourus risquent la Pourriture de Nurgle.']]
+};
+for(const name of ['Great Unclean One','Nurglings','Beast of Nurgle'])latdTraits[name].push(['Nurgle’s Rot','Pourriture de Nurgle','Living opponents risk infection in melee (p. 24).','Les adversaires vivants risquent la contagion au corps à corps (p. 24).']);
+for(const name of ['Great Unclean One','Plaguebearer','Beast of Nurgle'])latdTraits[name].push(['Optional attributes','Attributs facultatifs','Choose 0–7 random Chaos attributes. No separate price verified here.','Choisir de 0 à 7 attributs du Chaos tirés au hasard. Aucun tarif séparé vérifié ici.']);
+function latdNotes(){
+ const box=byId('latdNotes');box.replaceChildren();
+ box.hidden=byId('supBook').value!=='L';
+ if(box.hidden)return;
+ el(box,'h3',tr('Tzeentch · prices to verify','Tzeentch · prix à vérifier'));
+ el(box,'p',tr('The links identify pages only. These five entries are excluded from calculations.','Les liens servent à repérer les pages. Ces cinq entrées sont exclues des calculs.'));
+ for(const [en,fr,page,slug] of [['Lord of Change','Duc du Changement','31–32','Lord_of_Change'],['Pink Horror','Horreur rose','34','Horror_of_Tzeentch'],['Blue Horror','Horreur bleue','35','Horror_of_Tzeentch'],['Flamer','Incendiaire','36','Flamer_of_Tzeentch'],['Disc','Disque','37','Disc_of_Tzeentch']]){
+  const a=el(el(box,'div'),'a',tr(en,fr)+' · p. '+page);
+  a.href='https://whfb.lexicanum.com/wiki/'+slug;a.target='_blank';a.rel='noopener noreferrer';
+ }
+ el(box,'p',tr('Nurgle prices come from the profiles. Army (p. 197) and Legion (p. 243) rates remain unverified.','Les coûts de Nurgle viennent des profils. Les tarifs de l’armée (p. 197) et de la légion (p. 243) restent à vérifier.'));
+}
+
 const supOpen=new Set();
 function supRender(){
+ latdNotes();
  const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const q=clean(byId('supQ').value.trim()),book=byId('supBook').value,kind=byId('supType').value;
  const body=baseTable(byId('supList'),[tr('Entry','Entrée'),tr('Book','Livre'),tr('Evidence','Justification'),'V3 · pts','Zhu UPS 2E',tr('Gap','Écart')]);
@@ -2411,7 +2445,7 @@ function supRender(){
  for(const entry of supData){
   const [src,type,en,fr,cost,note,frNote,section,profile]=entry;
   const [title,url]=supSources[src];
-  if(!src.startsWith(book)||kind&&kind!==type||!clean([...entry,title,...supTypes[type]].join(' ')).includes(q))continue;
+  if(!src.startsWith(book)||kind&&kind!==type||!clean([...entry,title,...supTypes[type],...(latdTraits[en]||[]).flat(),...(src==="L"?["Nurgle"]:[])].join(' ')).includes(q))continue;
   count++;
   const row=el(body,'tr'),btn=el(el(row,'th'),'button');
   el(row,'td',title.split(' · ')[0]);el(row,'td',tr(...supTypes[type]));
@@ -2421,6 +2455,12 @@ function supRender(){
   el(row,'td',z==null?'—':fmt(z));el(row,'td',z==null?'—':fmt(cost-z));
   const detail=el(body,'tr'),cell=el(detail,'td');cell.colSpan=6;cell.className='info';
   el(cell,'p',tr(note,frNote));
+  if(latdTraits[en]){
+   const list=el(cell,'ul');
+   for(const [a,b,c,d] of latdTraits[en]){
+    const li=el(list,'li');el(li,'strong',tr(a,b)+' · ');el(li,'span',tr(c,d));
+   }
+  }
   if(values){
    const line=el(baseTable(el(cell,'div'),stats.map(s=>tr(s[0],s[1]))),'tr');
    values.forEach(v=>el(line,'td',v));
@@ -2441,18 +2481,24 @@ function supRender(){
 byId('supQ').oninput=byId('supType').onchange=byId('supBook').onchange=supRender;
 byId('supClear').onclick=()=>{for(const id of ['supQ','supBook','supType'])byId(id).value='';supRender()};
 
+let lastSupHash;
 function showPage(){
- const id=({'#supplements':'bench','#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases','#scaling':'scaling','#timing':'timing','#matrix':'matrix','#interactions':'interactions'})[location.hash]||'calc';
+ const id=({'#latd':'bench','#supplements':'bench','#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases','#scaling':'scaling','#timing':'timing','#matrix':'matrix','#interactions':'interactions'})[location.hash]||'calc';
  for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards','bases','scaling','timing','matrix','interactions']){
   byId(key).hidden=key!==id;
   document.querySelector('.tabs a[href="#'+(key==='calc'?'calculator':key==='bench'?'benchmark':key)+'"]')?.setAttribute('aria-current',key===id?'page':'false');
  }
 
  if(id==='bench'){
-  const extra=location.hash==='#supplements';
+  const extra=['#supplements','#latd'].includes(location.hash);
+  if(location.hash==='#supplements'&&lastSupHash==='#latd')byId('supBook').value='';
+  if(location.hash==='#latd'&&lastSupHash!=='#latd'){
+   byId('supBook').value='L';byId('supType').value='';byId('supQ').value='';
+  }
   byId('bookPanel').hidden=extra;byId('suppPanel').hidden=!extra;
   if(extra)supRender();else renderBook();
  }
+ lastSupHash=location.hash;
  if(id==='wfb3')showV3();
  if(id==='rules')showRules();
  if(id==='values')showCosts();
