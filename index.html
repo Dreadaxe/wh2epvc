@@ -167,7 +167,7 @@ th:first-child{text-align:left}
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.15</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<small>OLDHAMMER / WFB 2 + 3 · v0.16</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
 <div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#scaling" data-fr="Multiplicateurs">Multipliers</a><a href="#timing" data-fr="Suppléments">Surcharges</a><a href="#matrix" data-fr="Matrice">Matrix</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
@@ -228,7 +228,19 @@ th:first-child{text-align:left}
 <p data-fr="? = coût inconnu. — = hors calcul. Un zéro publié indique une inclusion explicite. Une estimation proche de zéro ne prouve pas la gratuité. n compte les profils du test. Les options restent séparées du coût de base. Ouvre un intitulé pour consulter le passage en anglais.">? = unknown cost. — = excluded. A published zero means explicitly included. A near-zero estimate does not establish a free rule. n counts test profiles. Options are separate from base cost. Open a label to read the English passage.</p>
 <h2 data-fr="Contrôle sur les profils retirés">Held-out profile checks</h2>
 <div id="mxScores" class="scores"></div>
-<p id="mxVerdict"></p>
+<p id="mxVerdict"></p><details id="saveLab"><summary data-fr="Tester le coût des sauvegardes naturelles">Test natural save prices</summary>
+<p data-fr="Barème expérimental par figurine après multiplication. Les valeurs 1, 2 et 3 sont des hypothèses modifiables. Les prix publiés restent prioritaires.">Experimental per-model charges after multiplication. The starting values 1, 2 and 3 are editable hypotheses. Published prices take precedence.</p>
+<div class="tInputs">
+<label>6+ (pts)<input type="number" step="any" min="0" required id="save6" value="1"></label>
+<label>5+ (pts)<input type="number" step="any" min="0" required id="save5" value="2"></label>
+<label>4+ (pts)<input type="number" step="any" min="0" required id="save4" value="3"></label>
+</div>
+<div class="filters"><button id="applySave" data-fr="Tester le barème">Test prices</button><button id="resetSave">1 / 2 / 3</button><button id="zeroSave">0 / 0 / 0</button></div>
+<p id="saveMessage" aria-live="polite"></p>
+<div id="saveResults" class="scroll"></div>
+<p data-fr="Chaque prédiction exclut la fiche testée et réajuste les autres coefficients sous contraintes. La colonne Écart donne le prix du bestiaire moins la prédiction du test. Ce test indépendant ne modifie pas la matrice.">Each prediction excludes the tested entry and refits the remaining constrained coefficients. Gap is bestiary price minus test prediction. This separate experiment leaves the matrix unchanged.</p>
+</details>
+
 <details open><summary data-fr="Comparer les coefficients en points">Compare coefficients in points</summary>
 <p data-fr="En orange, les coefficients modifiés. Les sauvegardes sont ajustées ensemble. Chaque degré ne repose que sur deux fiches. Une valeur bloquée à zéro ne signifie pas que la règle est gratuite.">Amber marks changed coefficients. Natural saves are fitted together. Each grade has only two entries. A value constrained to zero does not establish a free rule.</p>
 <div class="scroll" id="mxComparison"></div></details>
@@ -2145,6 +2157,47 @@ function mxGrid(){
   }
  }
 }
+const saveInputs=[6,5,4].map(n=>byId('save'+n));
+function saveGrade(c){return c.type==='base'?mxSave({cols:[c]}):0}
+function testSaves(){
+ const msg=byId('saveMessage'),box=byId('saveResults');
+ box.replaceChildren();
+ const rates=saveInputs.map(i=>i.valueAsNumber);
+ if(saveInputs.some(i=>!i.validity.valid)||rates.some((n,i)=>!Number.isFinite(n)||n<0||i>0&&n<rates[i-1])){
+  msg.textContent=tr('Enter prices satisfying 0 ≤ 6+ ≤ 5+ ≤ 4+.','Saisis des coûts respectant 0 ≤ 6+ ≤ 5+ ≤ 4+.');return;
+ }
+ const cols=mx.cols.filter(c=>!saveGrade(c));
+ const rows=mx.training.map(r=>{
+  const grade=[...r.cells.keys()].map(saveGrade).find(Boolean);
+  return {...r,grade,z:r.z+(grade?rates[6-grade]:0)};
+ });
+ const cond=byId('mxCond').checked;
+ for(const r of rows){
+  r.test=mxTotal(mxFit(rows.filter(o=>o!==r),cols,cond,true),r);
+ }
+ const affected=rows.filter(r=>r.grade).sort((a,b)=>b.grade-a.grade);
+ const error=(rs,key)=>rs.reduce((s,r)=>s+Math.abs(r.price-r[key]),0)/rs.length;
+ msg.textContent=tr('Mean absolute error · constrained → test','Erreur absolue moyenne · contraint → test');
+ for(const subset of [affected,rows]){
+  if(subset.length)el(msg,'span',' · '+subset.length+tr(' profiles ',' profils ')+pts(error(subset,'constrained'))+' → '+pts(error(subset,'test')));
+ }
+ const table=baseTable(box,[tr('Creature','Créature'),tr('Save','Sauvegarde'),tr('Added','Ajout'),tr('Bestiary','Bestiaire'),tr('Constrained','Contraint'),tr('Test','Test'),tr('Gap','Écart')]);
+ for(const r of affected){
+  const row=el(table,'tr');
+  el(row,'th',r.name);el(row,'td',r.grade+'+');
+  for(const n of [rates[6-r.grade],r.price,r.constrained,r.test])el(row,'td',pts(n));
+  el(row,'td',signedCost(r.price-r.test));
+ }
+ return rows;
+}
+for(const input of saveInputs)input.oninput=()=>{
+ byId('saveResults').replaceChildren();byId('saveMessage').textContent=tr('Test the new values to update results.','Teste les nouvelles valeurs pour actualiser les résultats.');
+};
+byId('applySave').onclick=testSaves;
+byId('resetSave').onclick=byId('zeroSave').onclick=e=>{
+ saveInputs.forEach((v,i)=>v.value=e.currentTarget.id==='zeroSave'?0:i+1);testSaves();
+};
+
 function mxCompare(){
  const body=baseTable(byId('mxComparison'),[tr('Rule or group','Règle ou groupe'),'n',tr('Constraint','Contrainte'),tr('Free','Libre'),tr('Constrained','Contraint')]);
  const ordered=mx.constrained.map((t,i)=>({t,u:mx.free[i]})).sort((a,b)=>mxSave(b.t)-mxSave(a.t)||Math.abs(b.t.value-b.u.value)-Math.abs(a.t.value-a.u.value));
@@ -2157,7 +2210,7 @@ function mxCompare(){
  }
 }
 function showMatrix(){
- mx=mxBuild();
+ mx=mxBuild();testSaves();
  mxModeChange();
 }
 function mxModeChange(){
