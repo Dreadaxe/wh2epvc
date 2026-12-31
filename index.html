@@ -164,13 +164,17 @@ th:first-child{text-align:left}
 #ixScores{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 #interactions .fine{font-size:14px}#interactions button{font-size:14px;padding:5px}
 #interactions [aria-pressed=true]{background:#193c37;color:white}
+#supList button{font-size:14px;text-align:left;padding:6px}
+#supList td.info{text-align:left;white-space:normal;max-width:70vw}
+#supList td.info>div{overflow:auto;margin-bottom:10px}
+#supList td.info table{min-width:500px}
 </style>
 <header>
 <select id="language" aria-label="Language / Langue" lang="en">
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.17</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<small>OLDHAMMER / WFB 2 + 3 · v0.18</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
 <div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#scaling" data-fr="Multiplicateurs">Multipliers</a><a href="#timing" data-fr="Suppléments">Surcharges</a><a href="#matrix" data-fr="Matrice">Matrix</a><a href="#interactions" data-fr="Interactions">Interactions</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
@@ -442,7 +446,23 @@ th:first-child{text-align:left}
 <div class="filters"><select id="kind" aria-label="Category / Catégorie"></select><select id="keyword" aria-label="Keyword / Mot-clé"></select><select id="variant" aria-label="Variant / Variante"></select></div><div id="matches"></div>
 </section>
 <section id="bench" hidden>
-<h2 data-fr="Comparaison des coûts">Cost comparison</h2>
+<div class="filters"><a href="#benchmark" data-fr="Bestiaire">Bestiary</a> · <a href="#supplements" data-fr="Suppléments V3">V3 supplements</a> · <a href="#matrix" data-fr="Coûts estimés">Estimated costs</a></div>
+<div id="suppPanel" hidden>
+<h2 data-fr="Suppléments V3 · coûts et profils">V3 supplements · prices and profiles</h2>
+<p data-fr="Les coûts publiés concernent une option ou un barème. Les coûts déduits reposent sur une comparaison. Les prix groupés couvrent la figurine avec ses règles. Déplie chaque entrée pour vérifier la source et les limites.">Published charges cover an option or tariff. Derived costs come from comparisons. Bundled prices cover the model and its rules. Expand any entry to check evidence and limitations.</p>
+<div class="filters">
+<select id="supBook" aria-label="Book / Livre"><option value="" data-fr="Tous les livres">All books</option><option value="S">Slaves to Darkness</option><option value="L">The Lost and the Damned</option><option value="W">Warhammer Armies</option></select>
+<select id="supType" aria-label="Evidence / Justification"><option value="" data-fr="Tous les coûts">All prices</option><option value="P" data-fr="Publié">Published</option><option value="D" data-fr="Déduit">Derived</option><option value="B" data-fr="Groupé">Bundled</option></select>
+<input type="search" id="supQ" placeholder="Poison, regen…" aria-label="Search / Rechercher">
+<button id="supClear" data-fr="Réinitialiser">Reset</button></div>
+<p id="supCount" aria-live="polite"></p>
+<div class="scroll" id="supList"></div>
+<p data-fr="Les profils viennent de transcriptions. Les listes de Warhammer Armies sont des sources secondaires. Les mots-clés résument une sélection de règles. Les valeurs 10+3 et D6 restent telles quelles, sans estimation Zhu. Ces données ne modifient aucun calculateur.">Profiles use transcriptions. Warhammer Armies lists are secondary evidence. Keywords cover selected rules. Values of 10+3 and D6 are preserved without Zhu estimates. These entries do not change calculator results.</p>
+<h3 data-fr="Deux profils identiques, deux prix">Same profile, different prices</h3>
+<p id="supPair"></p>
+<a href="#matrix" data-fr="Voir les estimations de la matrice">View matrix estimates</a> · <a href="#interactions" data-fr="Tester les interactions">Test interactions</a>
+</div>
+<div id="bookPanel"><h2 data-fr="Comparaison des coûts">Cost comparison</h2>
 <p data-fr="Zhu UPS — Blog 2012 · errata Spreadsheet v001 (P2, provisoire)">Zhu UPS — Blog 2012 · errata Spreadsheet v001 (P2, provisional)</p>
 <p data-fr="V2 et V3 indiquent les tarifs publiés. Zhu et V2 calculée utilisent les mêmes caractéristiques, sans équipement ni options. — donnée manquante, ? lecture incertaine, ★ règle personnelle.">V2 and V3 are published prices. Zhu and V2 formula use the same stats without gear or upgrades. — missing data, ? uncertain reading, ★ personal rule.</p>
 <a href="https://oldhammer-wfb.lovable.app/">Oldhammer Rules Index</a> · <button id="syncStatus" disabled></button>
@@ -453,7 +473,7 @@ th:first-child{text-align:left}
 <p data-fr="Le nombre après le nom compte les notices complémentaires. * Saisie personnelle temporaire, effacée au rechargement.">The number after the name counts extra notes. * Personal input clears on reload.</p><div class="scroll"><table id="book"><thead><tr><th data-fr="Créature">Creature</th><th>V2</th><th data-fr="V3 tableau">V3 table</th><th data-fr="V3 bestiaire">V3 bestiary</th><th data-fr="V3 estimée¹">V3 estimate¹</th><th title="Zhu UPS — Blog 2012 · errata Spreadsheet v001 (P2)">Zhu UPS</th><th data-fr="V2 calculée">V2 formula</th><th data-fr="Écart">Gap</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p><a href="https://www.scribd.com/document/862548473/1987-Ravening-Hordes">V2 · Ravening Hordes</a> · <a href="https://github.com/Dreadaxe/oldhammer-rules-data/blob/main/content/rulebook/advanced-rules-gaming-and-points.md#points-for-creatures">V3 · Points for Creatures</a> · <a href="https://realmofzhu.blogspot.com/2011/11/oldhammer-universal-points-system.html">Zhu · O:UPS</a></p>
 <p data-fr="Les listes V2 et les coûts de base V3 peuvent couvrir des équipements différents. L’écart ne mesure pas le prix des règles. Les notices résument les effets de la V3 et les options sont des exemples soumis aux listes d’armée.">V2 lists and V3 base prices can include different gear. The difference does not price special rules. Notes summarise V3 effects and upgrade examples are subject to army list restrictions.</p>
-</section>
+</div></section>
 <footer><a href="https://github.com/Dreadaxe/oldhammer-rules-data">Oldhammer Rules Index</a> · <span data-fr="Textes des règles © Games Workshop. Usage non commercial.">Rules text © Games Workshop. Non-commercial use.</span><br><span data-fr="Adapté de">Adapted from</span> <a href="https://github.com/primarchofistanbul/wh2epvc" data-fr="wh2epvc de primarchofistanbul">wh2epvc by primarchofistanbul</a> · <a href="https://realmofzhu.blogspot.com/2011/11/oldhammer-universal-points-system.html">Oldhammer: Universal Points System, The Realm of Zhu</a></footer>
 <script>
 const byId=id=>document.getElementById(id);
@@ -2346,14 +2366,93 @@ function showInteractions(){
  }
 }
 
+const supSources={
+ S:['Slaves to Darkness','https://pdfcoffee.com/realm-of-chaos-slaves-to-darkness-vf-pdf-free.html'],
+ L:['The Lost and the Damned','https://nurgle.stelio.net/book_ROC2.php'],
+ W:['Warhammer Armies · Goblin Lee','https://goblinlee.blogspot.com/2013/06/dark-elves-3000-point-army-list.html'],
+ WA:['Warhammer Armies · Goblin Lee','https://goblinlee.blogspot.com/2015/03/the-dark-horde-of-naggaroth-looking-at.html'],
+ WE:['Warhammer Armies · Goblin Lee','https://goblinlee.blogspot.com/2015/04/the-wood-elf-host-looking-at-warhammer_8.html']
+};
+const supTypes={P:['Published','Publié'],D:['Derived','Déduit'],B:['Bundled','Groupé'],E:['Estimated','Estimé']};
+const major='6 10 10 7 7 10 10 10 10+3 10+3 10+3 10+3';
+const supData=[
+ ['W','D','Witch Elves · poison','Furies · poison','+3','30 extra for 10 models. Check the original option before applying this elsewhere.','30 points de plus pour 10 figurines. Vérifier l’option originale avant de généraliser.'],
+ ['WA','D','Dark Elf Assassin vs hero','Assassin elfe noir comparé au héros','Δ 0','Same listed price despite poisoned attacks. The comparison cannot isolate poison.','Même prix indiqué malgré les attaques empoisonnées. La comparaison ne permet pas d’isoler le poison.'],
+ ['WE','B','Wardancer','Danseur de Guerre',20,'Before equipment. Includes special dances.','Avant équipement. Danses spéciales comprises.'],
+ ['WE','B','Wood Elf shapechanger','Changeforme elfe sylvain',28,'Hidden deployment, random transformation and frenzy in beast form.','Déploiement caché, transformation aléatoire et frénésie sous forme animale.'],
+ ['W','B','Harpy','Harpie',15,'Two bound Harpies cost 30. Already in the bestiary.','Deux Harpies liées coûtent 30 points. Déjà dans le bestiaire.'],
+ ['W','B','Bound Hippogriff','Hippogriffe lié',200,'One bound monster. Already in the bestiary.','Un monstre lié. Déjà dans le bestiaire.'],
+ ['S','P','Chaos Armour','Armure du Chaos','50 / 100 / 150 / 200','5+, 4+, 3+, 2+ respectively. Each improvement costs 50. Magic armour only.','Respectivement 5+, 4+, 3+, 2+. Chaque amélioration coûte 50 points. Armure magique uniquement.','100'],
+ ['S','P','Chaos Champion','Champion du Chaos','60 + 30 × n','n = rewards. Starting equipment and magic included. Secondary rolls are free.','n = récompenses. Équipement et magie de départ inclus. Jets secondaires gratuits.','63–64'],
+ ['S','P','Daemon Prince','Prince Démon','3 × (60 + 30 × n)','Triple the champion tariff for n rewards.','Triple du tarif du champion pour n récompenses.','64'],
+ ['S','P','Chaos Spawn','Rejeton du Chaos','10 + 10 × n','n = attributes. For a transformed champion keep the champion cost and add 10 per extra attribute.','n = attributs. Pour un champion transformé, conserver son prix et ajouter 10 par attribut supplémentaire.','64'],
+ ['S','P','Champion’s retinue','Suite du champion','10 × m + 10 × n','m = models, n = retinue reward rolls across the group.','m = figurines, n = jets de récompense de la suite pour le groupe.','64'],
+ ['S','P','Chaos weapon','Arme du Chaos','25 + 25 × n','n = initial property rolls. Bonus rolls cost nothing.','n = jets de propriété initiaux. Les jets bonus sont gratuits.','Chaos weapons'],
+ ['S','P','Daemon weapon','Arme démon','100 + D','D = bound daemon price. Exempt for Chaos Champions under random generation.','D = prix du démon lié. Inclus pour les champions du Chaos en génération aléatoire.','97'],
+ ['S','B','Bloodthirster','Buveur de Sang',1150,'5+ save, flight, Troll regeneration and Axe of Khorne.','Sauvegarde 5+, vol, régénération de Troll et hache de Khorne.','Khorne',major],
+ ['S','B','Bloodletter','Sanguinaire',75,'6+ save, Troll regeneration, poisonous bite and poison spit.','Sauvegarde 6+, régénération de Troll, morsure empoisonnée et crachat de poison.','Khorne','4 5 5 4 3 1 6 2 10 10 10 10'],
+ ['S','B','Flesh Hound','Chien de Khorne',60,'Poisonous bite, leap and conditional claw attacks.','Morsure empoisonnée, bond et attaques de griffes conditionnelles.','Khorne'],
+ ['S','B','Juggernaut','Juggernaut',75,'4+ save, double damage with horns, crush bypasses Toughness.','Sauvegarde 4+, dégâts doubles des cornes, écrasement ignorant l’Endurance.','Khorne'],
+ ['S','B','Keeper of Secrets','Gardien des Secrets',900,'Spellcasting included in the price.','Capacité à lancer des sorts incluse.','Slaanesh','6 10 10 7 7 10 10 6 10 10 10 10'],
+ ['S','B','Daemonette','Démonette',100,'6+ save, spellcasting, two claws and a tail attack.','Sauvegarde 6+, magie, deux attaques de griffes et une de queue.','Slaanesh','4 6 5 4 3 1 6 3 10 10 10 10'],
+ ['S','B','Fiend of Slaanesh','Bête de Slaanesh',40,'Special attacks and psychological immunities included.','Attaques spéciales et immunités psychologiques comprises.','Slaanesh'],
+ ['S','B','Steed of Slaanesh','Monture de Slaanesh',20,'Tongue entrapment instead of ordinary combat attacks.','Langue qui immobilise la cible à la place des attaques ordinaires.','Slaanesh'],
+ ['L','B','Great Unclean One','Grand Immonde',1100,'5+ save, weapon corrosion and Nurgle’s Rot.','Sauvegarde 5+, corrosion des armes et Pourriture de Nurgle.','13–16',major],
+ ['L','B','Plaguebearer','Portepeste',85,'6+ save, Plaguesword and cloud of flies.','Sauvegarde 6+, épée de peste et nuage de mouches.','18','4 5 5 4 3 1 6 2 10+3 10+3 10+3 10+3'],
+ ['L','B','Nurglings','Nurglings',30,'Per base, up to nine models. Nurgle’s Rot and conditional frenzy.','Par socle de neuf figurines au maximum. Pourriture de Nurgle et frénésie conditionnelle.','19','4 3 3 3 3 3 4 3 7 6 7 7'],
+ ['L','B','Beast of Nurgle','Bête de Nurgle',65,'D6 attacks, slime trail and Nurgle’s Rot.','1D6 attaques, traînée de bave et Pourriture de Nurgle.','20','3 3 0 3 5 3 3 D6 6 1 10 10']
+];
+const supOpen=new Set();
+function supRender(){
+ const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const q=clean(byId('supQ').value.trim()),book=byId('supBook').value,kind=byId('supType').value;
+ const body=baseTable(byId('supList'),[tr('Entry','Entrée'),tr('Book','Livre'),tr('Evidence','Justification'),'V3 · pts','Zhu UPS 2E',tr('Gap','Écart')]);
+ let count=0;
+ for(const entry of supData){
+  const [src,type,en,fr,cost,note,frNote,section,profile]=entry;
+  const [title,url]=supSources[src];
+  if(!src.startsWith(book)||kind&&kind!==type||!clean([...entry,title,...supTypes[type]].join(' ')).includes(q))continue;
+  count++;
+  const row=el(body,'tr'),btn=el(el(row,'th'),'button');
+  el(row,'td',title.split(' · ')[0]);el(row,'td',tr(...supTypes[type]));
+  el(row,'td',typeof cost==='number'?fmt(cost):cost);
+  const values=profile?.split(' ');
+  const z=values?.length===12&&values.every(x=>/^\d+$/.test(x))?calculate(values.reduce((v,x,i)=>v+(Number(x)-profiles[0][i])*weights[i],5),true).points:null;
+  el(row,'td',z==null?'—':fmt(z));el(row,'td',z==null?'—':fmt(cost-z));
+  const detail=el(body,'tr'),cell=el(detail,'td');cell.colSpan=6;cell.className='info';
+  el(cell,'p',tr(note,frNote));
+  if(values){
+   const line=el(baseTable(el(cell,'div'),stats.map(s=>tr(s[0],s[1]))),'tr');
+   values.forEach(v=>el(line,'td',v));
+  }
+  const link=el(cell,'a',title+(section?' · '+(/^\d/.test(section)?'p. ':'')+section:''));
+  link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+  function toggle(){
+   detail.hidden=!supOpen.has(en);
+   btn.textContent=(detail.hidden?'▸ ':'▾ ')+tr(en,fr);
+   btn.setAttribute('aria-expanded',String(!detail.hidden));
+  }
+  btn.onclick=()=>{if(supOpen.has(en))supOpen.delete(en);else supOpen.add(en);toggle()};toggle();
+ }
+ byId('supCount').textContent=count+' / '+supData.length+tr(' entries · Gap = V3 − Zhu (stats only).',' entrées · Écart = V3 − Zhu (profil seul).');
+ const pair=supData.filter(r=>r[8]===major);
+ byId('supPair').textContent=tr('Bloodthirster − Great Unclean One','Buveur de Sang − Grand Immonde')+' = '+fmt(pair[0][4])+' − '+fmt(pair[1][4])+' = '+fmt(pair[0][4]-pair[1][4])+tr(' pts. Both have a 5+ save. Flight and regeneration differ alongside other abilities, so neither has an isolated price.',' pts. Tous deux ont une sauvegarde de 5+. Plusieurs pouvoirs diffèrent, dont le vol et la régénération. Leur prix individuel reste inconnu.');
+}
+byId('supQ').oninput=byId('supType').onchange=byId('supBook').onchange=supRender;
+byId('supClear').onclick=()=>{for(const id of ['supQ','supBook','supType'])byId(id).value='';supRender()};
+
 function showPage(){
- const id=({'#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases','#scaling':'scaling','#timing':'timing','#matrix':'matrix','#interactions':'interactions'})[location.hash]||'calc';
+ const id=({'#supplements':'bench','#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases','#scaling':'scaling','#timing':'timing','#matrix':'matrix','#interactions':'interactions'})[location.hash]||'calc';
  for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards','bases','scaling','timing','matrix','interactions']){
   byId(key).hidden=key!==id;
   document.querySelector('.tabs a[href="#'+(key==='calc'?'calculator':key==='bench'?'benchmark':key)+'"]')?.setAttribute('aria-current',key===id?'page':'false');
  }
 
- if(id==='bench')renderBook();
+ if(id==='bench'){
+  const extra=location.hash==='#supplements';
+  byId('bookPanel').hidden=extra;byId('suppPanel').hidden=!extra;
+  if(extra)supRender();else renderBook();
+ }
  if(id==='wfb3')showV3();
  if(id==='rules')showRules();
  if(id==='values')showCosts();
