@@ -174,7 +174,7 @@ th:first-child{text-align:left}
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.20</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<small>OLDHAMMER / WFB 2 + 3 · v0.21</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
 <div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#scaling" data-fr="Multiplicateurs">Multipliers</a><a href="#timing" data-fr="Suppléments">Surcharges</a><a href="#matrix" data-fr="Matrice">Matrix</a><a href="#interactions" data-fr="Interactions">Interactions</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
@@ -457,7 +457,7 @@ th:first-child{text-align:left}
 <button id="supClear" data-fr="Réinitialiser">Reset</button></div>
 <p id="supCount" aria-live="polite"></p>
 <div class="scroll" id="supList"></div><div id="latdNotes" hidden></div>
-<p data-fr="Les profils viennent de transcriptions. Les listes de Warhammer Armies sont des sources secondaires. Les mots-clés résument une sélection de règles. Les valeurs 10+3 et D6 restent telles quelles, sans estimation Zhu. Ces données ne modifient aucun calculateur.">Profiles use transcriptions. Warhammer Armies lists are secondary evidence. Keywords cover selected rules. Values of 10+3 and D6 are preserved without Zhu estimates. These entries do not change calculator results.</p>
+<p data-fr="Pour The Lost and the Damned, les pages sont celles imprimées dans l’édition de 1990. Les listes de Warhammer Armies sont des sources secondaires. Les mots-clés résument une sélection de règles. Les valeurs 10+3, – et D6 restent telles quelles, sans estimation Zhu. Ces données ne modifient aucun calculateur.">The Lost and the Damned uses printed pages from the 1990 scan. Warhammer Armies lists are secondary evidence. Keywords cover selected rules. Values of 10+3, – and D6 are preserved without Zhu estimates. These entries do not change calculator results.</p>
 <h3 data-fr="Deux profils identiques, deux prix">Same profile, different prices</h3>
 <p id="supPair"></p>
 <a href="#matrix" data-fr="Voir les estimations de la matrice">View matrix estimates</a> · <a href="#interactions" data-fr="Tester les interactions">Test interactions</a>
@@ -2401,6 +2401,13 @@ const supData=[
  ['L','B','Plaguebearer','Portepeste',85,'6+ save, Plaguesword and cloud of flies.','Sauvegarde 6+, épée de peste et nuage de mouches.','18','4 5 5 4 3 1 6 2 10+3 10+3 10+3 10+3'],
  ['L','B','Nurglings','Nurglings',30,'Per base, up to nine models. Nurgle’s Rot and conditional frenzy.','Par socle de neuf figurines au maximum. Pourriture de Nurgle et frénésie conditionnelle.','19','4 3 3 3 3 3 4 3 7 6 7 7'],
  ['L','B','Beast of Nurgle','Bête de Nurgle',65,'D6 attacks, slime trail and Nurgle’s Rot.','1D6 attaques, traînée de bave et Pourriture de Nurgle.','20','3 3 0 3 5 3 3 D6 6 1 10 10']
+, ['L','B','Lord of Change','Duc du Changement',1400,'5+ save, nine spells, Chaos weapon and D6 magic items. Fear +1 within 12″. Tests for frenzy if pushed back in melee.','Sauvegarde 5+, neuf sorts, arme du Chaos et 1D6 objets magiques. Peur +1 à 12″. Test de frénésie en cas de recul au corps à corps.','32',major],
+ ['L','B','Pink Horror','Horreur rose',140,'Two claws. At zero wounds, replace with two Blue Horrors. Each Pink Horror contributes a random level 1 spell. The legion price covers both splitting and magic.','Deux griffes. À zéro PV, remplacer par deux Horreurs bleues. Chaque rose apporte un sort aléatoire de niveau 1. Le prix en légion couvre la division et la magie.','34','4 5 5 4 3 1 6 2 10 10 10 10'],
+ ['L','B','Blue Horror','Horreur bleue',null,'One claw. No further split. Retains Chaos attributes. Mixed units have at most nine spells. No separate price is printed.','Une griffe. Aucune nouvelle division. Conserve les attributs du Chaos. Neuf sorts au maximum par unité mixte. Aucun prix individuel imprimé.','34','4 3 3 3 3 1 7 1 10 5 5 5'],
+ ['L','B','Flamer','Incendiaire',140,'Immune to psychology. Leaps up to 9″. Two bites plus two flame attacks in melee or at up to 6″. Each flame hit inflicts D6 S3 hits. Wounded units test for rout.','Immunisé à la psychologie. Bond de 9″ au maximum. Deux morsures et deux attaques de flammes au contact ou à 6″. Chaque flamme réussie inflige 1D6 touches de F3. Test de déroute pour toute unité blessée par les flammes.','36','9 3 5 5 4 2 4 2 10 0 10 10'],
+ ['L','B','Disc of Tzeentch','Disque de Tzeentch',15,'Immune to psychology. Flies up to 12″, one bite, can fight without a rider. Mounted warriors can leave melee during movement. BS is a dash in print.','Immunisé à la psychologie. Vol de 12″ au maximum, une morsure, combat possible sans cavalier. Le cavalier peut quitter le combat pendant le mouvement. CT indiquée par un tiret.','37','12 3 – 3 3 2 3 1 10 0 10 10'],
+ ['L','P','Great Unclean One · Palanquin','Grand Immonde · Palanquin','+50','Optional mount for a Great Unclean One in the Daemonic Legion of Nurgle.','Monture facultative du Grand Immonde dans la légion démoniaque de Nurgle.','245'],
+ ['L','B','Troll · Chaos armies','Troll · armées du Chaos',65,'Nurgle lists stupidity explicitly. Tzeentch omits that paragraph. Both retain regeneration on 4+ and the same profile. No separate price for stupidity can be inferred.','Nurgle mentionne explicitement la stupidité. Ce paragraphe est absent chez Tzeentch. Même profil et régénération sur 4+ dans les deux cas. Aucun prix isolé pour la stupidité ne peut en être déduit.','205, 227','6 3 1 5 4 3 1 3 4 4 6 6'],
 ];
 const latdTraits={
  'Great Unclean One':[
@@ -2422,19 +2429,27 @@ const latdTraits={
 };
 for(const name of ['Great Unclean One','Nurglings','Beast of Nurgle'])latdTraits[name].push(['Nurgle’s Rot','Pourriture de Nurgle','Living opponents risk infection in melee (p. 24).','Les adversaires vivants risquent la contagion au corps à corps (p. 24).']);
 for(const name of ['Great Unclean One','Plaguebearer','Beast of Nurgle'])latdTraits[name].push(['Optional attributes','Attributs facultatifs','Choose 0–7 random Chaos attributes. No separate price verified here.','Choisir de 0 à 7 attributs du Chaos tirés au hasard. Aucun tarif séparé vérifié ici.']);
+const legionPrices={
+ 'Great Unclean One':[245],'Lord of Change':[249],
+ 'Plaguebearer':[245,7,600],'Nurglings':[246,7,210],'Beast of Nurgle':[246,7,455],
+ 'Pink Horror':[249,9,1260],'Flamer':[250,9,1260],'Disc of Tzeentch':[250,1,15]
+};
 function latdNotes(){
  const box=byId('latdNotes');box.replaceChildren();
  box.hidden=byId('supBook').value!=='L';
  if(box.hidden)return;
- el(box,'h3',tr('Tzeentch · prices to verify','Tzeentch · prix à vérifier'));
- el(box,'p',tr('The links identify pages only. These five entries are excluded from calculations.','Les liens servent à repérer les pages. Ces cinq entrées sont exclues des calculs.'));
- for(const [en,fr,page,slug] of [['Lord of Change','Duc du Changement','31–32','Lord_of_Change'],['Pink Horror','Horreur rose','34','Horror_of_Tzeentch'],['Blue Horror','Horreur bleue','35','Horror_of_Tzeentch'],['Flamer','Incendiaire','36','Flamer_of_Tzeentch'],['Disc','Disque','37','Disc_of_Tzeentch']]){
-  const a=el(el(box,'div'),'a',tr(en,fr)+' · p. '+page);
-  a.href='https://whfb.lexicanum.com/wiki/'+slug;a.target='_blank';a.rel='noopener noreferrer';
+ el(box,'h3',tr('Legions · all unit prices','Légions · tous les tarifs d’unité'));
+ el(box,'p',tr('Greater daemons are agreed separately, outside the troop budget (pp. 238–239). Blue Horrors appear by splitting. Nurglings are priced by base.','Les joueurs conviennent séparément du nombre de démons majeurs, hors budget des troupes (p. 238–239). Les Horreurs bleues apparaissent par division. Les Nurglings sont facturés par socle.'));
+ const area=el(box,'div');area.className='scroll';
+ const tbody=baseTable(area,[tr('Profile','Profil'),tr('Individual','Individuel'),tr('Size','Effectif'),tr('Legion','Légion'),tr('Group difference','Écart du groupe'),'p.']);
+ for(const [name,[page,n,total]] of Object.entries(legionPrices)){
+  const entry=supData.find(r=>r[2]===name),row=el(tbody,'tr');
+  el(row,'th',tr(entry[2],entry[3]));
+  const gap=total-n*entry[4];
+  for(const x of [fmt(entry[4]),n??'—',n?fmt(total):tr('Agreed','Accord'),n?(gap>0?'+':'')+fmt(gap):'—',page])el(row,'td',x);
  }
- el(box,'p',tr('Nurgle prices come from the profiles. Army (p. 197) and Legion (p. 243) rates remain unverified.','Les coûts de Nurgle viennent des profils. Les tarifs de l’armée (p. 197) et de la légion (p. 243) restent à vérifier.'));
+ el(box,'p',tr('Seven Plaguebearers cost 600 instead of 7 × 85 = 595. The extra 5 points apply to the group. The cause is unknown.','Sept Portepestes coûtent 600 au lieu de 7 × 85 = 595. Les 5 points d’écart concernent le groupe. Leur origine reste inconnue.'));
 }
-
 const supOpen=new Set();
 function supRender(){
  latdNotes();
@@ -2445,14 +2460,14 @@ function supRender(){
  for(const entry of supData){
   const [src,type,en,fr,cost,note,frNote,section,profile]=entry;
   const [title,url]=supSources[src];
-  if(!src.startsWith(book)||kind&&kind!==type||!clean([...entry,title,...supTypes[type],...(latdTraits[en]||[]).flat(),...(src==="L"?["Nurgle"]:[])].join(' ')).includes(q))continue;
+  if(!src.startsWith(book)||kind&&kind!==type||!clean([...entry,title,...supTypes[type],...(latdTraits[en]||[]).flat(),...(src==='L'?[['Lord of Change','Pink Horror','Blue Horror','Flamer','Disc of Tzeentch'].includes(en)?'Tzeentch':'Nurgle']:[])].join(' ')).includes(q))continue;
   count++;
   const row=el(body,'tr'),btn=el(el(row,'th'),'button');
   el(row,'td',title.split(' · ')[0]);el(row,'td',tr(...supTypes[type]));
-  el(row,'td',typeof cost==='number'?fmt(cost):cost);
+  el(row,'td',typeof cost==='number'?fmt(cost):cost??'—');
   const values=profile?.split(' ');
   const z=values?.length===12&&values.every(x=>/^\d+$/.test(x))?calculate(values.reduce((v,x,i)=>v+(Number(x)-profiles[0][i])*weights[i],5),true).points:null;
-  el(row,'td',z==null?'—':fmt(z));el(row,'td',z==null?'—':fmt(cost-z));
+  el(row,'td',z==null?'—':fmt(z));el(row,'td',z==null||cost==null?'—':fmt(cost-z));
   const detail=el(body,'tr'),cell=el(detail,'td');cell.colSpan=6;cell.className='info';
   el(cell,'p',tr(note,frNote));
   if(latdTraits[en]){
@@ -2465,8 +2480,10 @@ function supRender(){
    const line=el(baseTable(el(cell,'div'),stats.map(s=>tr(s[0],s[1]))),'tr');
    values.forEach(v=>el(line,'td',v));
   }
+  if(src==='L')el(cell,'p',title+' (1990) · p. '+section);
+  else {
   const link=el(cell,'a',title+(section?' · '+(/^\d/.test(section)?'p. ':'')+section:''));
-  link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+  link.href=url;link.target='_blank';link.rel='noopener noreferrer';}
   function toggle(){
    detail.hidden=!supOpen.has(en);
    btn.textContent=(detail.hidden?'▸ ':'▾ ')+tr(en,fr);
@@ -2475,7 +2492,7 @@ function supRender(){
   btn.onclick=()=>{if(supOpen.has(en))supOpen.delete(en);else supOpen.add(en);toggle()};toggle();
  }
  byId('supCount').textContent=count+' / '+supData.length+tr(' entries · Gap = V3 − Zhu (stats only).',' entrées · Écart = V3 − Zhu (profil seul).');
- const pair=supData.filter(r=>r[8]===major);
+ const pair=['Bloodthirster','Great Unclean One'].map(n=>supData.find(r=>r[2]===n));
  byId('supPair').textContent=tr('Bloodthirster − Great Unclean One','Buveur de Sang − Grand Immonde')+' = '+fmt(pair[0][4])+' − '+fmt(pair[1][4])+' = '+fmt(pair[0][4]-pair[1][4])+tr(' pts. Both have a 5+ save. Flight and regeneration differ alongside other abilities, so neither has an isolated price.',' pts. Tous deux ont une sauvegarde de 5+. Plusieurs pouvoirs diffèrent, dont le vol et la régénération. Leur prix individuel reste inconnu.');
 }
 byId('supQ').oninput=byId('supType').onchange=byId('supBook').onchange=supRender;
@@ -2496,7 +2513,7 @@ function showDaemons(){
  const table=(box,titles)=>{const div=el(box,'div');div.className='scroll';return baseTable(div,titles)};
  const body=table(area,[tr('Daemon','Démon'),tr('Class','Catégorie'),tr('Rulebook','Livre V3'),'RoC',tr('Difference','Écart')]);
  const delta=x=>(x>0?'+':'')+fmt(x);
- for(const [key,names] of [['Greater Demon',['Great Unclean One','Bloodthirster','Keeper of Secrets']],['Lesser Demon',['Plaguebearer','Bloodletter','Daemonette']]]){
+ for(const [key,names] of [['Greater Demon',['Great Unclean One','Bloodthirster','Keeper of Secrets','Lord of Change']],['Lesser Demon',['Plaguebearer','Bloodletter','Daemonette','Pink Horror']]]){
   const price=references[key]??initial.prices[key];
   for(const name of names){
    const entry=find(name),row=el(body,'tr'),btn=el(el(row,'th'),'button');
@@ -2504,7 +2521,7 @@ function showDaemons(){
    el(row,'td',fmt(price));el(row,'td',fmt(entry[4]));el(row,'td',delta(entry[4]-price));
    const detail=el(body,'tr'),cell=el(detail,'td');cell.colSpan=5;cell.className='info';
    el(cell,'p',tr(entry[5],entry[6]));
-   const link=el(cell,'a',supSources[entry[0]][0]+' · '+entry[7]);link.href=supSources[entry[0]][1];
+   if(entry[0]==='L')el(cell,'p',supSources.L[0]+' (1990) · p. '+entry[7]);else{const link=el(cell,'a',supSources[entry[0]][0]+' · '+entry[7]);link.href=supSources[entry[0]][1];}
    for(const m of entry[8].includes('10+3')?[10,13]:[null]){
     const z=daemonScore(entry,m);
     el(cell,'p',(m?'10+3 → '+m+' · ':'')+'Zhu UPS = '+fmt(z)+' · RoC − Zhu = '+delta(entry[4]-z));
@@ -2513,6 +2530,8 @@ function showDaemons(){
    reveal(false);btn.onclick=()=>reveal(detail.hidden);
   }
  }
+ el(area,'h3',tr('Pink Horror vs Bloodletter','Horreur rose et Sanguinaire'));
+ el(area,'p',tr('Identical stats. The Pink Horror costs 140 and the Bloodletter 75. Page 249 attributes the high Horror price to splitting and spellcasting. The 65-point difference also reflects the Bloodletter’s own abilities. It cannot price a Blue Horror.','Profils identiques. L’Horreur rose coûte 140 points et le Sanguinaire 75. La page 249 relie le prix élevé des Horreurs à la division et à la magie. Les 65 points d’écart dépendent aussi des pouvoirs du Sanguinaire. Ils ne permettent pas de chiffrer une Horreur bleue.'));
  el(area,'h3',tr('Plaguebearer vs Bloodletter','Portepeste et Sanguinaire'));
  const p=find('Plaguebearer'),b=find('Bloodletter'),gap=p[4]-b[4];
  el(area,'p',tr('Same first eight stats and 6+ save. The four mental stats read 10+3 versus 10. Testing 10 and 13 as numeric inputs measures sensitivity only. Neither convention is an official conversion.','Les huit premières caractéristiques et la sauvegarde de 6+ sont identiques. Les quatre caractéristiques mentales indiquent 10+3 contre 10. Les lectures 10 et 13 servent à tester la sensibilité du calcul. Aucune conversion officielle n’est supposée.'));
