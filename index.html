@@ -174,7 +174,7 @@ th:first-child{text-align:left}
  <option value="en" lang="en">EN · English</option>
  <option value="fr" lang="fr">FR · Français</option>
 </select>
-<small>OLDHAMMER / WFB 2 + 3 · v0.19</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
+<small>OLDHAMMER / WFB 2 + 3 · v0.20</small><h1 data-fr="Calculateur de points">Point Value Calculator</h1></header>
 <div class="tabs"><a id="goCalc" href="#calculator">WFB2</a><a href="#wfb3">WFB3</a><a href="#heroes" data-fr="Héros V3">V3 Heroes</a><a href="#wizards" data-fr="Sorciers V3">V3 Wizards</a><a href="#bases" data-fr="Bases V3">V3 Bases</a><a href="#scaling" data-fr="Multiplicateurs">Multipliers</a><a href="#timing" data-fr="Suppléments">Surcharges</a><a href="#matrix" data-fr="Matrice">Matrix</a><a href="#interactions" data-fr="Interactions">Interactions</a><a href="#rules" data-fr="Règles V3">V3 Rules</a><a href="#values" data-fr="Coûts des règles">Rule costs</a><a id="goBench" href="#benchmark">Benchmark</a></div>
 <section id="calc"><nav><select id="mode" aria-label="Scoring system"><option value="zhu">Zhu UPS — Blog 2012 · errata Spreadsheet v001</option><option value="classic" selected data-fr="WFB2 · Calculateur d’origine">WFB2 · Original calculator</option></select>
 <button data-fr="Humain">Human</button><button data-fr="Elfe">Elf</button><button>Ogre</button></nav>
@@ -446,8 +446,8 @@ th:first-child{text-align:left}
 <div class="filters"><select id="kind" aria-label="Category / Catégorie"></select><select id="keyword" aria-label="Keyword / Mot-clé"></select><select id="variant" aria-label="Variant / Variante"></select></div><div id="matches"></div>
 </section>
 <section id="bench" hidden>
-<div class="filters"><a href="#benchmark" data-fr="Bestiaire">Bestiary</a> · <a href="#supplements" data-fr="Suppléments V3">V3 supplements</a> · <a href="#latd">The Lost and the Damned</a> · <a href="#matrix" data-fr="Coûts estimés">Estimated costs</a></div>
-<div id="suppPanel" hidden>
+<div class="filters"><a href="#benchmark" data-fr="Bestiaire">Bestiary</a> · <a href="#supplements" data-fr="Suppléments V3">V3 supplements</a> · <a href="#latd">The Lost and the Damned</a> · <a href="#daemons" data-fr="Démons V3">V3 daemons</a> · <a href="#matrix" data-fr="Coûts estimés">Estimated costs</a></div>
+<div id="daemonPanel" hidden></div><div id="suppPanel" hidden>
 <h2 data-fr="Suppléments V3 · coûts et profils">V3 supplements · prices and profiles</h2>
 <p data-fr="Les coûts publiés concernent une option ou un barème. Les coûts déduits reposent sur une comparaison. Les prix groupés couvrent la figurine avec ses règles. Déplie chaque entrée pour vérifier la source et les limites.">Published charges cover an option or tariff. Derived costs come from comparisons. Bundled prices cover the model and its rules. Expand any entry to check evidence and limitations.</p>
 <div class="filters">
@@ -2481,9 +2481,57 @@ function supRender(){
 byId('supQ').oninput=byId('supType').onchange=byId('supBook').onchange=supRender;
 byId('supClear').onclick=()=>{for(const id of ['supQ','supBook','supType'])byId(id).value='';supRender()};
 
+function daemonScore(entry,mental,attacks){
+ const v=entry[8].split(' ').map(x=>x==='10+3'?mental:x==='D6'?attacks:Number(x));
+ if(v.length!==12||!v.every(Number.isFinite))return null;
+ return zhuScore(v.reduce((s,x,i)=>s+(x-profiles[0][i])*weights[i],5)).points;
+}
+function showDaemons(){
+ const area=byId('daemonPanel');area.replaceChildren();
+ el(area,'h2',tr('Daemons · WFB3 and Realm of Chaos','Démons · WFB3 et Realm of Chaos'));
+ const source=el(area,'a',tr('WFB3 rulebook · generic daemons','Livre de règles V3 · démons génériques'));
+ source.href='https://github.com/Dreadaxe/oldhammer-rules-data/blob/main/content/rulebook/bestiary-demons-and-elementals.md';
+ el(area,'p',tr('The rulebook assigns a common price to several possible profiles in each class. The difference includes both stats and abilities. Expand a name for the two Zhu scenarios.','Dans chaque catégorie, le livre attribue un prix commun à plusieurs profils possibles. L’écart englobe caractéristiques et capacités. Déplie un nom pour comparer les deux hypothèses Zhu.'));
+ const find=name=>supData.find(e=>e[2]===name);
+ const table=(box,titles)=>{const div=el(box,'div');div.className='scroll';return baseTable(div,titles)};
+ const body=table(area,[tr('Daemon','Démon'),tr('Class','Catégorie'),tr('Rulebook','Livre V3'),'RoC',tr('Difference','Écart')]);
+ const delta=x=>(x>0?'+':'')+fmt(x);
+ for(const [key,names] of [['Greater Demon',['Great Unclean One','Bloodthirster','Keeper of Secrets']],['Lesser Demon',['Plaguebearer','Bloodletter','Daemonette']]]){
+  const price=references[key]??initial.prices[key];
+  for(const name of names){
+   const entry=find(name),row=el(body,'tr'),btn=el(el(row,'th'),'button');
+   el(row,'td',key==='Greater Demon'?tr('Greater','Majeur'):tr('Lesser','Mineur'));
+   el(row,'td',fmt(price));el(row,'td',fmt(entry[4]));el(row,'td',delta(entry[4]-price));
+   const detail=el(body,'tr'),cell=el(detail,'td');cell.colSpan=5;cell.className='info';
+   el(cell,'p',tr(entry[5],entry[6]));
+   const link=el(cell,'a',supSources[entry[0]][0]+' · '+entry[7]);link.href=supSources[entry[0]][1];
+   for(const m of entry[8].includes('10+3')?[10,13]:[null]){
+    const z=daemonScore(entry,m);
+    el(cell,'p',(m?'10+3 → '+m+' · ':'')+'Zhu UPS = '+fmt(z)+' · RoC − Zhu = '+delta(entry[4]-z));
+   }
+   function reveal(open){detail.hidden=!open;btn.textContent=(open?'▾ ':'▸ ')+tr(entry[2],entry[3]);btn.setAttribute('aria-expanded',String(open))}
+   reveal(false);btn.onclick=()=>reveal(detail.hidden);
+  }
+ }
+ el(area,'h3',tr('Plaguebearer vs Bloodletter','Portepeste et Sanguinaire'));
+ const p=find('Plaguebearer'),b=find('Bloodletter'),gap=p[4]-b[4];
+ el(area,'p',tr('Same first eight stats and 6+ save. The four mental stats read 10+3 versus 10. Testing 10 and 13 as numeric inputs measures sensitivity only. Neither convention is an official conversion.','Les huit premières caractéristiques et la sauvegarde de 6+ sont identiques. Les quatre caractéristiques mentales indiquent 10+3 contre 10. Les lectures 10 et 13 servent à tester la sensibilité du calcul. Aucune conversion officielle n’est supposée.'));
+ const test=table(area,['10+3','Δ RoC','Δ Zhu','Δ RoC − Δ Zhu']);
+ for(const m of [10,13]){
+  const diff=daemonScore(p,m)-daemonScore(b,m),row=el(test,'tr');
+  for(const x of [m,delta(gap),delta(diff),delta(gap-diff)])el(row,'td',x);
+ }
+ el(area,'p',tr('The remaining difference cannot isolate the cloud of flies. Magic, horn attacks, poison and regeneration also differ.','Le solde ne suffit pas à chiffrer le nuage de mouches. La magie, les attaques de corne, le poison et la régénération diffèrent aussi.'));
+ el(area,'h3',tr('Beast of Nurgle · D6 attacks','Bête de Nurgle · 1D6 attaques'));
+ const beast=find('Beast of Nurgle'),scores=[1,2,3,4,5,6].map(a=>daemonScore(beast,null,a));
+ const dice=table(area,['A',1,2,3,4,5,6]),line=el(dice,'tr');el(line,'th','Zhu');scores.forEach(v=>el(line,'td',fmt(v)));
+ el(area,'p','RoC = '+fmt(beast[4])+' · Zhu ('+fmt(3.5)+' A) = '+fmt(daemonScore(beast,null,3.5))+' · '+tr('Mean of six prices','Moyenne des six prix')+' = '+fmt(scores.reduce((s,v)=>s+v,0)/6));
+ el(area,'p',tr('Zhu applies thresholds and rounding. Averaging the six prices can differ from pricing the average roll. Neither method models paralysis or ignored armour. These tests do not alter any calculator.','Zhu applique des seuils et des arrondis. Le prix du jet moyen peut différer de la moyenne des six prix. Ces essais excluent la paralysie et l’annulation de l’armure. Les calculateurs restent inchangés.'));
+}
+
 let lastSupHash;
 function showPage(){
- const id=({'#latd':'bench','#supplements':'bench','#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases','#scaling':'scaling','#timing':'timing','#matrix':'matrix','#interactions':'interactions'})[location.hash]||'calc';
+ const id=({'#daemons':'bench','#latd':'bench','#supplements':'bench','#benchmark':'bench','#wfb3':'wfb3','#rules':'rules','#values':'values','#heroes':'heroes','#wizards':'wizards','#bases':'bases','#scaling':'scaling','#timing':'timing','#matrix':'matrix','#interactions':'interactions'})[location.hash]||'calc';
  for(const key of ['calc','bench','wfb3','rules','values','heroes','wizards','bases','scaling','timing','matrix','interactions']){
   byId(key).hidden=key!==id;
   document.querySelector('.tabs a[href="#'+(key==='calc'?'calculator':key==='bench'?'benchmark':key)+'"]')?.setAttribute('aria-current',key===id?'page':'false');
@@ -2495,8 +2543,8 @@ function showPage(){
   if(location.hash==='#latd'&&lastSupHash!=='#latd'){
    byId('supBook').value='L';byId('supType').value='';byId('supQ').value='';
   }
-  byId('bookPanel').hidden=extra;byId('suppPanel').hidden=!extra;
-  if(extra)supRender();else renderBook();
+  const demons=location.hash==='#daemons';byId('daemonPanel').hidden=!demons;byId('bookPanel').hidden=extra||demons;byId('suppPanel').hidden=!extra;
+  if(demons)showDaemons();else if(extra)supRender();else renderBook();
  }
  lastSupHash=location.hash;
  if(id==='wfb3')showV3();
